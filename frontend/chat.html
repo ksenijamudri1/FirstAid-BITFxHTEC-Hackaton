@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f5f4fe">
+  <title>MindCare - Sesija</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="chat" class="has-composer">
+  <main class="app chat-app">
+    <!-- Strelica nazad u gornjem levom uglu -->
+    <header class="topbar chat-topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Nazad"></button>
+      <div class="bot-id">
+        <span class="mini-orb"></span>
+        <h1>Asistent</h1>
+      </div>
+      <span></span>
+    </header>
+
+    <section class="messages" id="messages" aria-live="polite"></section>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <button type="button" class="round-btn mic" id="micBtn" aria-label="Pričaj preko mikrofona" title="Pričaj preko mikrofona"></button>
+      <textarea id="input" rows="1" placeholder="Napiši kako se osećaš..." aria-label="Poruka"></textarea>
+      <button type="submit" class="round-btn send" id="sendBtn" aria-label="Pošalji" disabled></button>
+    </form>
+    <div class="recording-hint hidden" id="recHint">🎙️ Slušam... dodirni mikrofon ponovo da završiš.</div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>

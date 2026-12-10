@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare za terapeute - Dodaj pacijenta</title>
+  <script src="js/device-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <main class="page page-narrow">
+    <h1 class="page-title">Dodaj pacijenta</h1>
+    <p class="page-sub">Ako pacijent koristi MindCare mobilnu aplikaciju sa istom email adresom, njegove AI sesije će se automatski prikazati u kartonu.</p>
+
+    <form class="panel" id="form" novalidate>
+      <div id="formAlert" class="alert alert-error hidden"></div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="firstName">Ime</label>
+          <input class="input" id="firstName" name="firstName" autocomplete="off" required>
+          <div class="field-error" data-for="firstName"></div>
+        </div>
+        <div class="field">
+          <label for="lastName">Prezime</label>
+          <input class="input" id="lastName" name="lastName" autocomplete="off" required>
+          <div class="field-error" data-for="lastName"></div>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="off" placeholder="pacijent@primer.com" required>
+          <div class="field-error" data-for="email"></div>
+        </div>
+        <div class="field">
+          <label for="phone">Broj telefona <span class="muted">(opciono)</span></label>
+          <input class="input" id="phone" name="phone" type="tel" autocomplete="off" placeholder="+381 6x xxx xxxx">
+          <div class="field-error" data-for="phone"></div>
+        </div>
+        <div class="field">
+          <label for="dateOfBirth">Datum rođenja</label>
+          <input class="input" id="dateOfBirth" name="dateOfBirth" type="date" required>
+          <div class="field-error" data-for="dateOfBirth"></div>
+        </div>
+        <div class="field">
+          <label>Pol</label>
+          <div class="segmented" id="gender" role="radiogroup" aria-label="Pol">
+            <button type="button" data-value="female" role="radio" aria-checked="false">Ženski</button>
+            <button type="button" data-value="male" role="radio" aria-checked="false">Muški</button>
+            <button type="button" data-value="other" role="radio" aria-checked="false">Drugo</button>
+          </div>
+          <div class="field-error" data-for="gender"></div>
+        </div>
+      </div>
+
+      <section class="account-box">
+        <h2>Nalog za mobilnu aplikaciju <span class="muted">(opciono)</span></h2>
+        <p>Ako pacijent još nema nalog, unesite lozinku da biste mu omogućili prijavu u MindCare aplikaciju. Ako već ima nalog, ostavite ova polja prazna.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="password">Lozinka</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8">
+            <div class="field-error" data-for="password"></div>
+          </div>
+          <div class="field">
+            <label for="confirmPassword">Potvrda lozinke</label>
+            <input class="input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
+            <div class="field-error" data-for="confirmPassword"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pojavljuje se samo za maloletne pacijente (mlađe od 18 godina) -->
+      <section class="guardian-box hidden" id="guardianBox">
+        <h3>Podaci o roditelju / staratelju</h3>
+        <p>Pacijent je maloletan (<span id="ageLabel"></span>). Unesite podatke jednog roditelja.</p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="gFirst">Ime roditelja</label>
+            <input class="input" id="gFirst" name="guardian.firstName" autocomplete="off">
+            <div class="field-error" data-for="guardian.firstName"></div>
+          </div>
+          <div class="field">
+            <label for="gLast">Prezime roditelja</label>
+            <input class="input" id="gLast" name="guardian.lastName" autocomplete="off">
+            <div class="field-error" data-for="guardian.lastName"></div>
+          </div>
+          <div class="field full">
+            <label for="gPhone">Broj telefona roditelja</label>
+            <input class="input" id="gPhone" name="guardian.phone" type="tel" autocomplete="off" placeholder="+381 6x xxx xxxx">
+            <div class="field-error" data-for="guardian.phone"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a class="btn btn-outline" href="home.html">Otkaži</a>
+        <button class="btn btn-primary" type="submit">Sačuvaj pacijenta</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script>
+    (() => {
+      if (!PortalAuth.require()) return;
+      mountTopbar("add");
+
+      const form = document.getElementById("form");
+      const dob = document.getElementById("dateOfBirth");
+      const password = document.getElementById("password");
+      const confirmPassword = document.getElementById("confirmPassword");
+      const guardianBox = document.getElementById("guardianBox");
+      const alertBox = document.getElementById("formAlert");
+      let gender = null;
+
+      dob.max = Fmt.isoDate(new Date());
+
+      // Pol
+      document.querySelectorAll("#gender button").forEach(b => b.addEventListener("click", () => {
+        gender = b.dataset.value;
+        document.querySelectorAll("#gender button").forEach(x => {
+          x.classList.toggle("active", x === b);
+          x.setAttribute("aria-checked", x === b);
+        });
+      }));
+
+      // Maloletan -> prikaži polja za roditelja
+      const isMinor = () => dob.value && Fmt.age(dob.value) < 18;
+      dob.addEventListener("input", () => {
+        const minor = isMinor();
+        if (minor && guardianBox.classList.contains("hidden")) guardianBox.classList.add("reveal");
+        guardianBox.classList.toggle("hidden", !minor);
+        if (minor) document.getElementById("ageLabel").textContent = `${Fmt.age(dob.value)} god.`;
+      });
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        const v = name => form.querySelector(`[name="${name}"]`).value.trim();
+        const errors = {};
+        if (password.value || confirmPassword.value) {
+          if (password.value.length < 8) errors.password = ["Lozinka mora imati najmanje 8 karaktera."];
+          if (password.value !== confirmPassword.value) errors.confirmPassword = ["Lozinke se ne poklapaju."];
+        }
+        showFieldErrors(form, errors);
+        if (Object.keys(errors).length) {
+          alertBox.textContent = "Proverite označena polja.";
+          alertBox.classList.remove("hidden");
+          return;
+        }
+
+        const body = {
+          firstName: v("firstName"), lastName: v("lastName"), email: v("email"),
+          phone: v("phone") || null, dateOfBirth: dob.value || null, gender,
+          password: password.value || null,
+          confirmPassword: confirmPassword.value || null,
+          guardian: isMinor() ? { firstName: v("guardian.firstName"), lastName: v("guardian.lastName"), phone: v("guardian.phone") } : null
+        };
+
+        const btn = form.querySelector("button[type=submit]");
+        btn.disabled = true;
+        alertBox.classList.add("hidden");
+        try {
+          const { id } = await api("/api/therapist/patients", { method: "POST", body });
+          location.href = `patient.html?id=${id}`;
+        } catch (err) {
+          const serverErrors = err.errors || {};
+          showFieldErrors(form, serverErrors);
+          alertBox.textContent = Object.keys(serverErrors).length ? "Proverite označena polja." : err.message;
+          alertBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("firstName").focus();
+    })();
+  </script>
+</body>
+</html>

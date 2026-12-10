@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4fe">
+  <title>MindCare - Pomoć</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="help">
+  <main class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Nazad"></button>
+      <h1>Pomoć</h1>
+      <span></span>
+    </header>
+
+    <section class="content">
+      <div class="crisis" role="alert">
+        <h2><span id="alertIcon" style="width:20px;height:20px;display:inline-flex;"></span> Ako si u krizi:</h2>
+        <ul>
+          <li>Idi u najbližu bolnicu ili hitnu službu.</li>
+          <li>Odmah se javi prijatelju ili članu porodice kome veruješ.</li>
+          <li>Zakaži razgovor sa svojim lekarom ili savetnikom što je pre moguće.</li>
+          <li>Pozovi lokalnu kriznu liniju.</li>
+        </ul>
+        <a class="call-btn" id="callBtn" href="tel:194"></a>
+      </div>
+
+      <p class="muted" style="margin: 18px 4px 0; line-height: 1.5;">
+        MindCare asistent nije zamena za stručnu pomoć. Ako ti je život u opasnosti, odmah pozovi hitnu službu.
+      </p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("alertIcon").innerHTML = Icons.alert;
+    document.getElementById("callBtn").innerHTML = `${Icons.phone} Hitna pomoć - 194`;
+
+    const back = document.getElementById("backBtn");
+    back.innerHTML = Icons.back;
+    back.addEventListener("click", () => {
+      if (history.length > 1) history.back();
+      else location.href = Auth.user ? Auth.homeFor(Auth.user) : "index.html";
+    });
+  </script>
+</body>
+</html>

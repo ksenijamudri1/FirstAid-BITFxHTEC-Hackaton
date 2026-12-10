@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare za terapeute - Sesija u toku</title>
+  <script src="js/device-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <main class="live-layout">
+    <!-- LEVO: notebook (šablon beleški + transkript + AI komentari + komentari terapeuta) -->
+    <section class="live-notebook">
+      <div style="max-width:980px;margin:0 auto 6px;display:flex;align-items:center;gap:12px;padding-left:64px">
+        <h1 class="page-title" style="margin:0;font-size:1.3rem;flex:1" id="topic">Sesija</h1>
+        <span class="save-state" id="saveState"></span>
+      </div>
+      <div id="notebook"></div>
+    </section>
+
+    <!-- DESNO: kontrole snimanja -->
+    <aside class="live-panel">
+      <div class="session-meta" id="meta"></div>
+
+      <div class="rec-status" id="recStatus"><span class="rec-dot"></span><span id="recText">Čeka mikrofon</span></div>
+      <div class="timer" id="timer">00:00</div>
+      <div class="dots-divider"></div>
+
+      <div>
+        <div class="panel-row">
+          <span>Podsetnik za kraj sesije</span>
+          <label class="switch"><input type="checkbox" id="reminderOn" checked><span></span></label>
+        </div>
+        <div class="panel-row" style="margin-top:10px">
+          <label><input type="checkbox" id="soundOn" checked> Zvučni podsetnik posle</label>
+          <span><input class="mini-num" type="number" id="soundMin" min="1" max="240"> min</span>
+        </div>
+        <div class="panel-row" style="margin-top:8px">
+          <label><input type="checkbox" id="autoEndOn"> Završi sesiju posle</label>
+          <span><input class="mini-num" type="number" id="autoEndMin" min="1" max="240" disabled> min</span>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:8px">Mikrofon</h3>
+        <select class="panel-select" id="micSelect" aria-label="Izbor mikrofona">
+          <option value="">Podrazumevani mikrofon</option>
+        </select>
+        <div class="level" title="Nivo zvuka sa izabranog mikrofona"><i id="levelBar"></i></div>
+        <div class="panel-note" id="micNote">Kratki segmenti pacijentovog zvuka šalju se podešenom emotion2vec servisu kao sugestija terapeutu; audio snimci se ne čuvaju u aplikaciji. Kada je izabran terapeut, zvuk se samo transkribuje i ne šalje emotion2vec modelu.</div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:8px">Ko govori</h3>
+        <div class="speaker-toggle" id="speaker">
+          <button type="button" class="active" data-value="patient">Pacijent</button>
+          <button type="button" data-value="therapist">Terapeut</button>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="analyzeSegmentBtn" style="margin-top:8px" hidden disabled>Pošalji trenutni segment na analizu</button>
+      </div>
+
+      <button class="rec-btn" type="button" id="recBtn"><span class="dot"></span><span id="recBtnText">Započni snimanje</span></button>
+
+      <button class="btn end-btn" type="button" id="endBtn">Završi sesiju</button>
+    </aside>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/audio-api.js"></script>
+  <script src="js/notebook.js"></script>
+  <script src="js/live-session.js"></script>
+</body>
+</html>

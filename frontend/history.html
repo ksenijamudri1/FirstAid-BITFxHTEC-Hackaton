@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4fe">
+  <title>MindCare - Check-in sesije</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="history">
+  <main class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Nazad"></button>
+      <h1>Check-in sesije</h1>
+      <span></span>
+    </header>
+
+    <section class="content">
+      <p class="subtitle" style="margin: 0 4px 6px;">Tvoji prethodni razgovori. Dodirni sesiju da je otvoriš.</p>
+      <div id="sessions"><p class="muted" style="padding: 20px 4px;">Učitavanje...</p></div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (async () => {
+      if (!Auth.require("client")) return;
+
+      const back = document.getElementById("backBtn");
+      back.innerHTML = Icons.back;
+      back.addEventListener("click", () => location.href = "home.html");
+
+      const box = document.getElementById("sessions");
+      try {
+        const sessions = await api("/api/sessions");
+        if (!sessions.length) {
+          box.innerHTML = `
+            <div class="empty">
+              <span class="emoji">🌱</span>
+              Još nemaš nijednu sesiju.<br>Započni prvu sa početne strane.
+              <div style="margin-top:18px;"><a class="btn btn-primary" href="home.html">Započni sesiju</a></div>
+            </div>`;
+          return;
+        }
+
+        // Grupisanje po vremenu (Danas, Juče, ...) kao u Claude-u
+        const groups = new Map();
+        for (const s of sessions) {
+          const key = Fmt.bucket(s.lastMessageAt);
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(s);
+        }
+
+        const tints = ["tint-violet", "tint-teal", "tint-yellow", "tint-green"];
+        box.innerHTML = "";
+        let i = 0;
+        for (const [label, items] of groups) {
+          const lbl = document.createElement("div");
+          lbl.className = "section-label";
+          lbl.textContent = label;
+          box.appendChild(lbl);
+
+          const list = document.createElement("div");
+          list.className = "list";
+          for (const s of items) {
+            const btn = document.createElement("button");
+            btn.className = "list-item";
+            btn.type = "button";
+            btn.innerHTML = `
+              <span class="icon ${tints[i++ % tints.length]}">💬</span>
+              <span class="body">
+                <div class="name"></div>
+                <div class="meta">${Fmt.dateTime(s.lastMessageAt)} · ${s.messageCount} poruka</div>
+              </span>
+              <span class="chev">${Icons.chevron}</span>`;
+            btn.querySelector(".name").textContent = s.title;
+            btn.addEventListener("click", () => location.href = `chat.html?id=${s.id}`);
+            list.appendChild(btn);
+          }
+          box.appendChild(list);
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare za terapeute - Samo na računaru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* Ova stranica se prikazuje na telefonu - bez desktop ograničenja širine */
+    body { padding: 0 !important; background: linear-gradient(180deg, #f5f4fe 0%, #eceafd 100%); min-height: 100vh; }
+    .wrap { min-height: 100vh; display: grid; place-items: center; padding: 28px; text-align: center; }
+    .card { max-width: 400px; padding: 34px 26px; }
+    .card h1 { font-size: 1.35rem; font-weight: 900; margin: 6px 0 10px; }
+    .card p { color: var(--ink-2); line-height: 1.55; margin: 0 0 12px; }
+    .monitor { font-size: 2.6rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="card">
+      <div class="logo-orb" id="logoOrb"></div>
+      <div class="monitor" aria-hidden="true">🖥️</div>
+      <h1>Portal je dostupan samo na računaru</h1>
+      <p>Portal za psihoterapeute možete koristiti isključivo preko desktop računara ili laptopa.
+         Prijavite se sa računara kako biste pristupili kartonima pacijenata i sesijama.</p>
+      <p class="muted">Ako ste klijent, koristite MindCare mobilnu aplikaciju.</p>
+      <a class="btn btn-ghost" href="../index.html" style="margin-top: 8px;">Otvori aplikaciju za klijente</a>
+    </div>
+  </main>
+  <script>
+    document.getElementById("logoOrb").innerHTML =
+      '<svg class="face" viewBox="0 0 100 60" fill="none" stroke="rgba(70,60,170,.55)" stroke-width="6" stroke-linecap="round"><path d="M12 18q12 8 24 0M64 18q12 8 24 0M34 44q16 10 32 0"/></svg>';
+  </script>
+</body>
+</html>

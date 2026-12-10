@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare za terapeute - Pretraga pacijenata</title>
+  <script src="js/device-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <main class="page">
+    <!-- Search bar pri vrhu, centriran -->
+    <section class="search-head">
+      <h1 class="page-title">Pretraga pacijenata</h1>
+      <label class="search-box">
+        <span id="searchIcon"></span>
+        <input id="q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="Počnite da kucate ime ili prezime pacijenta..." aria-label="Pretraga pacijenata po imenu i prezimenu">
+        <button class="clear hidden" type="button" id="clearBtn">Obriši</button>
+      </label>
+      <p class="muted" id="resultInfo">&nbsp;</p>
+    </section>
+
+    <section class="panel" style="padding: 8px 8px 4px;">
+      <table class="ptable">
+        <thead>
+          <tr>
+            <th>Pacijent</th>
+            <th>Email</th>
+            <th>Datum rođenja</th>
+            <th>Pol</th>
+            <th>Sesije</th>
+            <th>Poslednja sesija</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty hidden"></div>
+    </section>
+
+    <nav class="pager" id="pager" aria-label="Stranice rezultata"></nav>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/search.js"></script>
+</body>
+</html>

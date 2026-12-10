@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare za terapeute - Karton pacijenta</title>
+  <script src="js/device-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <main class="page">
+    <a class="btn btn-link" id="backLink" href="search.html" style="padding-left: 0;"></a>
+
+    <!-- Podaci o pacijentu -->
+    <section class="panel" id="patientCard"><p class="muted">Učitavanje...</p></section>
+
+    <!-- Kartice: Sesije | Trendovi ...................... [Započni sesiju] -->
+    <div class="tabbar" role="tablist">
+      <button class="tab active" type="button" role="tab" data-tab="sessions" aria-selected="true">Sesije</button>
+      <button class="tab" type="button" role="tab" data-tab="trends" aria-selected="false">Trendovi</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" type="button" id="startBtn"></button>
+    </div>
+
+    <!-- SESIJE -->
+    <section id="tab-sessions">
+      <div class="filters">
+        <div class="field">
+          <label>Tip sesije</label>
+          <div class="segmented" id="kindFilter">
+            <button type="button" class="active" data-value="all">Sve</button>
+            <button type="button" data-value="live">Uživo</button>
+            <button type="button" data-value="ai">AI chat</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fromDate">Od datuma</label>
+          <input class="input" type="date" id="fromDate">
+        </div>
+        <div class="field">
+          <label for="toDate">Do datuma</label>
+          <input class="input" type="date" id="toDate">
+        </div>
+        <div class="field">
+          <label for="tmplFilter">Tip beleški</label>
+          <select class="input" id="tmplFilter"><option value="">Svi tipovi</option></select>
+        </div>
+        <button class="btn btn-link" type="button" id="resetFilters">Poništi filtere</button>
+        <div class="legend" aria-label="Legenda">
+          <span><i style="background: var(--kind-live)"></i>Sesija uživo</span>
+          <span><i style="background: var(--kind-ai)"></i>AI chat (kod kuće)</span>
+        </div>
+      </div>
+      <div class="session-list" id="sessionList"></div>
+    </section>
+
+    <!-- TRENDOVI -->
+    <section id="tab-trends" class="hidden"></section>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/patient.js"></script>
+</body>
+</html>

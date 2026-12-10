@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindCare za terapeute - Početna</title>
+  <script src="js/device-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <!-- Početna: samo dva velika dugmeta (topbar sa navigacijom je na ostalim stranicama) -->
+  <header class="ptopbar">
+    <span class="pbrand"><span class="mini-orb"></span>MindCare <small>za terapeute</small></span>
+    <div class="puser">
+      <div class="who"><b id="whoName"></b><span id="whoCompany"></span></div>
+      <button class="btn btn-outline btn-sm" type="button" id="logoutBtn"></button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="home-hero">
+      <h1>Dobro došli, <span id="firstName"></span>!</h1>
+      <p class="page-sub">Šta želite da uradite?</p>
+    </section>
+
+    <section class="home-actions">
+      <button class="home-action" type="button" data-href="search.html">
+        <span class="ico" id="icoSearch"></span>
+        <b>Pretraga pacijenata</b>
+        <span>Pronađite pacijenta i otvorite njegov karton.</span>
+      </button>
+      <button class="home-action" type="button" data-href="add-patient.html">
+        <span class="ico" id="icoAdd"></span>
+        <b>Dodaj pacijenta</b>
+        <span>Unesite novog pacijenta u svoju evidenciju.</span>
+      </button>
+    </section>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script>
+    (() => {
+      const user = PortalAuth.require();
+      if (!user) return;
+
+      document.getElementById("firstName").textContent = (user.fullName || "").split(" ")[0];
+      document.getElementById("whoName").textContent = user.fullName;
+      document.getElementById("whoCompany").textContent = user.companyName || user.email;
+      document.getElementById("icoSearch").innerHTML = Icons.search;
+      document.getElementById("icoAdd").innerHTML = Icons.userPlus;
+
+      const logout = document.getElementById("logoutBtn");
+      logout.innerHTML = `${Icons.logout} Odjavi se`;
+      logout.addEventListener("click", PortalAuth.logout);
+
+      document.querySelectorAll(".home-action").forEach(b =>
+        b.addEventListener("click", () => location.href = b.dataset.href));
+    })();
+  </script>
+</body>
+</html>
