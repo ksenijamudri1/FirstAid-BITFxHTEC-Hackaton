@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f5f4fe">
-  <title>MindCare - Sesija</title>
+  <title>MindCare - Session</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/styles.css">
@@ -13,10 +13,10 @@
   <main class="app chat-app">
     <!-- Strelica nazad u gornjem levom uglu -->
     <header class="topbar chat-topbar">
-      <button class="icon-btn" id="backBtn" aria-label="Nazad"></button>
+      <button class="icon-btn" id="backBtn" aria-label="Back"></button>
       <div class="bot-id">
         <span class="mini-orb"></span>
-        <h1>Asistent</h1>
+        <h1>Assistant</h1>
       </div>
       <span></span>
     </header>
@@ -24,11 +24,11 @@
     <section class="messages" id="messages" aria-live="polite"></section>
 
     <form class="composer" id="composer" autocomplete="off">
-      <button type="button" class="round-btn mic" id="micBtn" aria-label="Pričaj preko mikrofona" title="Pričaj preko mikrofona"></button>
-      <textarea id="input" rows="1" placeholder="Napiši kako se osećaš..." aria-label="Poruka"></textarea>
-      <button type="submit" class="round-btn send" id="sendBtn" aria-label="Pošalji" disabled></button>
+      <button type="button" class="round-btn mic" id="micBtn" aria-label="Speak using the microphone" title="Speak using the microphone"></button>
+      <textarea id="input" rows="1" placeholder="Write how you feel..." aria-label="Message"></textarea>
+      <button type="submit" class="round-btn send" id="sendBtn" aria-label="Send" disabled></button>
     </form>
-    <div class="recording-hint hidden" id="recHint">🎙️ Slušam... dodirni mikrofon ponovo da završiš.</div>
+    <div class="recording-hint hidden" id="recHint">🎙️ Listening... tap the microphone again to finish.</div>
   </main>
 
   <script src="js/api.js"></script>

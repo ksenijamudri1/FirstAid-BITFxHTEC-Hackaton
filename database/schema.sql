@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS therapist_clients (
 CREATE TABLE IF NOT EXISTS chat_sessions (
     id                  SERIAL PRIMARY KEY,
     client_id           INT          NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    title               VARCHAR(200) NOT NULL DEFAULT 'Nova sesija',
+    title               VARCHAR(200) NOT NULL DEFAULT 'New session',
     started_at          TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     last_message_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     ended_at            TIMESTAMPTZ  NULL,
@@ -50,6 +50,9 @@ CREATE TABLE IF NOT EXISTS chat_sessions (
 );
 
 CREATE INDEX IF NOT EXISTS ix_chat_sessions_client ON chat_sessions (client_id, last_message_at DESC);
+
+-- Databases created before the English translation still have the old default title.
+ALTER TABLE chat_sessions ALTER COLUMN title SET DEFAULT 'New session';
 
 -- ---------------------------------------------------------------------
 -- Poruke u sesiji

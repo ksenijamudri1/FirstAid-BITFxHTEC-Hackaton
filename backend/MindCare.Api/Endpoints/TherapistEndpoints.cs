@@ -41,9 +41,9 @@ public static class TherapistEndpoints
             "SELECT * FROM users WHERE LOWER(email) = LOWER(@email)", new { email = req.Email?.Trim() ?? "" });
 
         if (user is null || !PasswordHasher.Verify(req.Password ?? "", user.PasswordHash))
-            return Results.Problem("Pogrešan email ili lozinka.", statusCode: 401);
+            return Results.Problem("Incorrect email or password.", statusCode: 401);
         if (user.Role != Roles.Psychotherapist)
-            return Results.Problem("Ovaj nalog nije nalog psihoterapeuta. Klijenti koriste mobilnu aplikaciju.",
+            return Results.Problem("This account is not a psychotherapist account. Clients use the mobile app.",
                 statusCode: 403);
 
         return Results.Ok(new TherapistAuthResponse(tokens.CreateToken(user), await LoadMe(conn, user.Id)));
@@ -123,31 +123,31 @@ public static class TherapistEndpoints
         var phone = string.IsNullOrWhiteSpace(req.Phone) ? null : req.Phone.Trim();
         var gender = req.Gender?.Trim().ToLowerInvariant();
 
-        if (!IsValidEmail(email)) errors["email"] = new[] { "Unesite ispravnu email adresu." };
-        if (first.Length < 2) errors["firstName"] = new[] { "Unesite ime." };
-        if (last.Length < 2) errors["lastName"] = new[] { "Unesite prezime." };
-        if (phone is not null && !IsValidPhone(phone)) errors["phone"] = new[] { "Unesite ispravan broj telefona." };
-        if (gender is null || !Genders.All.Contains(gender)) errors["gender"] = new[] { "Izaberite pol." };
+        if (!IsValidEmail(email)) errors["email"] = new[] { "Enter a valid email address." };
+        if (first.Length < 2) errors["firstName"] = new[] { "Enter a first name." };
+        if (last.Length < 2) errors["lastName"] = new[] { "Enter a last name." };
+        if (phone is not null && !IsValidPhone(phone)) errors["phone"] = new[] { "Enter a valid phone number." };
+        if (gender is null || !Genders.All.Contains(gender)) errors["gender"] = new[] { "Choose a gender." };
         var password = req.Password;
         var confirmPassword = req.ConfirmPassword;
         if (!string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(confirmPassword))
         {
             if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
-                errors["password"] = new[] { "Lozinka mora imati najmanje 8 karaktera." };
+                errors["password"] = new[] { "Password must be at least 8 characters long." };
             if (!string.Equals(password, confirmPassword, StringComparison.Ordinal))
-                errors["confirmPassword"] = new[] { "Lozinke se ne poklapaju." };
+                errors["confirmPassword"] = new[] { "Passwords do not match." };
         }
         if (req.DateOfBirth is null || req.DateOfBirth.Value.Date >= DateTime.Today ||
             req.DateOfBirth.Value.Date < DateTime.Today.AddYears(-120))
-            errors["dateOfBirth"] = new[] { "Unesite ispravan datum rođenja." };
+            errors["dateOfBirth"] = new[] { "Enter a valid date of birth." };
 
         var isMinor = req.DateOfBirth is not null && AgeOn(req.DateOfBirth.Value, DateTime.Today) < 18;
         var g = req.Guardian;
         if (isMinor)
         {
-            if ((g?.FirstName?.Trim().Length ?? 0) < 2) errors["guardian.firstName"] = new[] { "Unesite ime roditelja." };
-            if ((g?.LastName?.Trim().Length ?? 0) < 2) errors["guardian.lastName"] = new[] { "Unesite prezime roditelja." };
-            if (!IsValidPhone(g?.Phone?.Trim() ?? "")) errors["guardian.phone"] = new[] { "Unesite broj telefona roditelja." };
+            if ((g?.FirstName?.Trim().Length ?? 0) < 2) errors["guardian.firstName"] = new[] { "Enter the parent's first name." };
+            if ((g?.LastName?.Trim().Length ?? 0) < 2) errors["guardian.lastName"] = new[] { "Enter the parent's last name." };
+            if (!IsValidPhone(g?.Phone?.Trim() ?? "")) errors["guardian.phone"] = new[] { "Enter the parent's phone number." };
         }
 
         if (errors.Count > 0) return Results.ValidationProblem(errors);
@@ -165,7 +165,7 @@ public static class TherapistEndpoints
                     await tx.RollbackAsync();
                     return Results.ValidationProblem(new Dictionary<string, string[]>
                     {
-                        ["password"] = new[] { "Nalog sa ovom email adresom već postoji. Ostavite polja za lozinku prazna da biste povezali pacijenta sa postojećim nalogom." }
+                        ["password"] = new[] { "An account with this email address already exists. Leave the password fields empty to link the patient to the existing account." }
                     });
                 }
 
@@ -205,8 +205,8 @@ public static class TherapistEndpoints
                 [string.IsNullOrEmpty(password) ? "email" : "password"] = new[]
                 {
                     string.IsNullOrEmpty(password)
-                        ? "Pacijent sa ovom email adresom već postoji u vašoj evidenciji."
-                        : "Nalog ili pacijent sa ovom email adresom već postoji. Ostavite polja za lozinku prazna za postojeći nalog."
+                        ? "A patient with this email address already exists in your records."
+                        : "An account or patient with this email address already exists. Leave the password fields empty for an existing account."
                 }
             });
         }
@@ -271,14 +271,14 @@ public static class TherapistEndpoints
     // ------------------------------------------------------------------
     private static readonly TrendParameter[] TrendParameters =
     {
-        new("mood", "Raspoloženje (1-10)", "Procena raspoloženja po sesiji.", true),
-        new("emotions", "Učestalost emocija", "Koliko često se emocija javlja u analizama.", true),
-        new("risk", "Nivo rizika", "Raspodela nivoa rizika po sesijama.", true),
-        new("pitch", "Osnovna frekvencija glasa", "Prosek medijane procenjene visine glasa po segmentima (Hz); zavisi od govornika i uslova snimanja.", true),
-        new("pitch_range", "Raspon visine glasa", "Prosečan raspon između 95. i 5. percentila unutar audio segmenata.", true),
-        new("loudness", "Relativni nivo signala", "Prosečan RMS nivo po segmentu (dBFS); zavisi od mikrofona i pojačanja.", true),
-        new("speech_activity", "Govorna aktivnost", "Procenat segmenta iznad praga za tišinu; nije procena emocije.", true),
-        new("pauses", "Pauze u govoru", "Pauze od najmanje 250 ms: broj u minuti i procenat vremena u pauzama.", true),
+        new("mood", "Mood (1-10)", "Mood estimate per session.", true),
+        new("emotions", "Emotion frequency", "How often each emotion appears in the analyses.", true),
+        new("risk", "Risk level", "Distribution of risk levels across sessions.", true),
+        new("pitch", "Voice fundamental frequency", "Average of the median estimated voice pitch across segments (Hz); depends on the speaker and recording conditions.", true),
+        new("pitch_range", "Voice pitch range", "Average range between the 95th and 5th percentile within audio segments.", true),
+        new("loudness", "Relative signal level", "Average RMS level per segment (dBFS); depends on the microphone and gain.", true),
+        new("speech_activity", "Speech activity", "Percentage of the segment above the silence threshold; not an emotion estimate.", true),
+        new("pauses", "Pauses in speech", "Pauses of at least 250 ms: count per minute and percentage of time spent in pauses.", true),
     };
 
     private static async Task<IResult> PatientTrends(int id, HttpContext http, Db db)

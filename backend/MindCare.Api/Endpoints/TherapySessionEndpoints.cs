@@ -45,11 +45,11 @@ public static class TherapySessionEndpoints
         var template = NoteTemplates.Find(req.NoteTemplate);
 
         var errors = new Dictionary<string, string[]>();
-        if (topic.Length < 3) errors["topic"] = new[] { "Unesite temu sesije (jedna rečenica)." };
-        if (topic.Length > 300) errors["topic"] = new[] { "Tema može imati najviše 300 karaktera." };
-        if (template is null) errors["noteTemplate"] = new[] { "Izaberite tip beleški." };
+        if (topic.Length < 3) errors["topic"] = new[] { "Enter the session topic (one sentence)." };
+        if (topic.Length > 300) errors["topic"] = new[] { "The topic can be at most 300 characters long." };
+        if (template is null) errors["noteTemplate"] = new[] { "Choose a note type." };
         if (req.PlannedDurationMin is not (30 or 45 or 60 or 75 or 90))
-            errors["plannedDurationMin"] = new[] { "Izaberite trajanje sesije." };
+            errors["plannedDurationMin"] = new[] { "Choose the session duration." };
         if (errors.Count > 0) return Results.ValidationProblem(errors);
 
         await using var conn = await db.OpenAsync();
@@ -103,14 +103,14 @@ public static class TherapySessionEndpoints
         var content = req.Content?.Trim() ?? "";
         var speaker = req.Speaker == "therapist" ? "therapist" : "patient";
         if (content.Length == 0) return Results.ValidationProblem(new Dictionary<string, string[]>
-            { ["content"] = new[] { "Transkript je prazan." } });
+            { ["content"] = new[] { "The transcript is empty." } });
         if (content.Length > 8000) content = content[..8000];
 
         await using var conn = await db.OpenAsync(ct);
         var session = await FindLiveSession(conn, http.User.UserId(), id);
         if (session is null) return Results.NotFound();
         if (session.Status != "in_progress")
-            return Results.Problem("Sesija je završena - transkript se više ne može dopunjavati.", statusCode: 409);
+            return Results.Problem("The session has ended - the transcript can no longer be extended.", statusCode: 409);
 
         var transcript = await conn.QuerySingleAsync<SessionCellRow>(
             """
@@ -128,32 +128,32 @@ public static class TherapySessionEndpoints
         IAudioEmotionRecognizer recognizer, ILogger<Program> logger, CancellationToken ct)
     {
         if (!http.Request.HasFormContentType)
-            return Results.Problem("Očekivan je multipart audio zahtev.", statusCode: 415);
+            return Results.Problem("A multipart audio request was expected.", statusCode: 415);
 
         var maxBodySize = http.Features.Get<IHttpMaxRequestBodySizeFeature>();
         if (maxBodySize is { IsReadOnly: false }) maxBodySize.MaxRequestBodySize = 3 * 1024 * 1024;
         if (http.Request.ContentLength > 3 * 1024 * 1024)
-            return Results.Problem("Audio zahtev je veći od dozvoljene veličine.", statusCode: 413);
+            return Results.Problem("The audio request exceeds the allowed size.", statusCode: 413);
 
         var form = await http.Request.ReadFormAsync(ct);
         var audio = form.Files.GetFile("audio");
         if (audio is null || audio.Length == 0)
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["audio"] = new[] { "Audio segment je prazan." } });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["audio"] = new[] { "The audio segment is empty." } });
         if (audio.Length > 2 * 1024 * 1024)
-            return Results.Problem("Audio segment je veći od dozvoljenih 2 MB.", statusCode: 413);
+            return Results.Problem("The audio segment exceeds the 2 MB limit.", statusCode: 413);
         if (!audio.ContentType.StartsWith("audio/", StringComparison.OrdinalIgnoreCase))
-            return Results.Problem("Poslat fajl nije audio zapis.", statusCode: 415);
+            return Results.Problem("The uploaded file is not an audio recording.", statusCode: 415);
         if (!string.Equals(form["speaker"], "patient", StringComparison.Ordinal))
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["speaker"] = new[] { "Analiza je dozvoljena samo za govor pacijenta." } });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["speaker"] = new[] { "Analysis is only allowed for the patient's speech." } });
         if (!int.TryParse(form["offsetSeconds"], out var offset) || offset < 0)
-            return Results.ValidationProblem(new Dictionary<string, string[]> { ["offsetSeconds"] = new[] { "Vreme segmenta nije ispravno." } });
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["offsetSeconds"] = new[] { "The segment time is invalid." } });
 
         await using (var conn = await db.OpenAsync(ct))
         {
             var session = await FindLiveSession(conn, http.User.UserId(), id);
             if (session is null) return Results.NotFound();
             if (session.Status != "in_progress")
-                return Results.Problem("Sesija je završena - audio se više ne može analizirati.", statusCode: 409);
+                return Results.Problem("The session has ended - audio can no longer be analyzed.", statusCode: 409);
         }
 
         AudioEmotionAnalysis analysis;
@@ -165,24 +165,24 @@ public static class TherapySessionEndpoints
         catch (Exception ex) when (ex is HttpRequestException or InvalidDataException or System.Text.Json.JsonException ||
                                    ex is OperationCanceledException && !ct.IsCancellationRequested)
         {
-            logger.LogError(ex, "Emotion2vec analiza audio segmenta nije uspela (sesija {Id})", id);
-            return Results.Problem("Analiza emocija trenutno nije dostupna. Transkript je sačuvan; pokušajte ponovo kasnije.", statusCode: 503);
+            logger.LogError(ex, "Emotion2vec analysis of the audio segment failed (session {Id})", id);
+            return Results.Problem("Emotion analysis is currently unavailable. The transcript has been saved; please try again later.", statusCode: 503);
         }
 
         if (!analysis.VoiceMetrics.SpeechDetected)
             return Results.NoContent();
 
         var label = analysis.Emotions[0];
-        var emotionSuggestion = label == "neizvesno"
-            ? "Model nije prepoznao jasnu moguću emociju."
-            : $"Model sugeriše moguću emociju: {string.Join(", ", analysis.Emotions)}.";
+        var emotionSuggestion = label == "uncertain"
+            ? "The model did not detect a clear possible emotion."
+            : $"The model suggests a possible emotion: {string.Join(", ", analysis.Emotions)}.";
 
         await using (var conn = await db.OpenAsync(ct))
         {
             var session = await FindLiveSession(conn, http.User.UserId(), id);
             if (session is null) return Results.NotFound();
             if (session.Status != "in_progress")
-                return Results.Problem("Sesija je završena - analiza nije sačuvana.", statusCode: 409);
+                return Results.Problem("The session has ended - the analysis was not saved.", statusCode: 409);
 
             var historicalRows = (await conn.QueryAsync<VoiceMetricValues>(
                 """
@@ -260,12 +260,12 @@ public static class TherapySessionEndpoints
                 """
                 SELECT mood_label FROM session_cells
                 WHERE therapy_session_id = @id AND cell_type = 'ai'
-                  AND mood_label IS NOT NULL AND mood_label <> 'neizvesno'
+                  AND mood_label IS NOT NULL AND mood_label NOT IN ('uncertain', 'neizvesno')
                 GROUP BY mood_label ORDER BY COUNT(*) DESC, MAX(id) DESC LIMIT 1
                 """, new { id });
             var summary = dominantEmotion is null
-                ? $"Emotion2vec je analizirao {analyzedSegments} audio segmenata; nije prepoznao jasnu moguću emociju."
-                : $"Emotion2vec je analizirao {analyzedSegments} audio segmenata; najčešći mogući signal bio je {dominantEmotion}. Ovo je samo sugestija terapeutu.";
+                ? $"Emotion2vec analyzed {analyzedSegments} audio {(analyzedSegments == 1 ? "segment" : "segments")}; no clear possible emotion was detected."
+                : $"Emotion2vec analyzed {analyzedSegments} audio {(analyzedSegments == 1 ? "segment" : "segments")}; the most frequent possible signal was {dominantEmotion}. This is only a suggestion for the therapist.";
             await conn.ExecuteAsync("UPDATE therapy_sessions SET ai_summary = @summary WHERE id = @id", new { summary, id });
 
             return Results.Ok(cell);
@@ -288,7 +288,7 @@ public static class TherapySessionEndpoints
                 UPDATE session_cells SET content = @content, updated_at = NOW()
                 WHERE id = @Id AND therapy_session_id = @sid AND cell_type = 'section'
                 """, new { s.Id, content = Limit(s.Content), sid = id }, tx);
-            if (n == 0) return Results.Problem($"Sekcija {s.Id} ne postoji ili se ne može menjati.", statusCode: 400);
+            if (n == 0) return Results.Problem($"Section {s.Id} does not exist or cannot be edited.", statusCode: 400);
         }
 
         var results = new List<CommentSaveResult>();
@@ -297,13 +297,13 @@ public static class TherapySessionEndpoints
             var content = c.Content?.Trim() ?? "";
             if (content.Length == 0) continue;
             if (!TryParseAnchor(c.Anchor, 'c', out var anchorId))
-                return Results.Problem("Neispravno mesto komentara.", statusCode: 400);
+                return Results.Problem("Invalid comment location.", statusCode: 400);
 
             // Komentar ide samo ispod transkripta ili AI ćelije iste sesije
             var anchor = await conn.QuerySingleOrDefaultAsync<SessionCellRow>(
                 "SELECT * FROM session_cells WHERE id = @anchorId AND therapy_session_id = @id", new { anchorId, id }, tx);
             if (anchor is null || anchor.CellType is not ("transcript" or "ai"))
-                return Results.Problem("Komentar se može dodati samo ispod transkripta ili AI komentara.", statusCode: 400);
+                return Results.Problem("A comment can only be added below a transcript or an AI comment.", statusCode: 400);
 
             var newId = await conn.ExecuteScalarAsync<long>(
                 """
@@ -401,17 +401,17 @@ public static class TherapySessionEndpoints
                 var ok = await conn.ExecuteScalarAsync<bool>(
                     "SELECT EXISTS (SELECT 1 FROM chat_messages WHERE id = @mid AND session_id = @id AND sender = 'user')",
                     new { mid, id }, tx);
-                if (!ok) return Results.Problem("Komentar se može dodati ispod poruke pacijenta ili AI zaključka.", statusCode: 400);
+                if (!ok) return Results.Problem("A comment can be added below a patient message or an AI insight.", statusCode: 400);
                 messageId = mid;
             }
             else if (TryParseAnchor(c.Anchor, 'i', out var iid))
             {
                 var ok = await conn.ExecuteScalarAsync<bool>(
                     "SELECT EXISTS (SELECT 1 FROM ai_insights WHERE id = @iid AND session_id = @id)", new { iid, id }, tx);
-                if (!ok) return Results.Problem("AI zaključak ne postoji.", statusCode: 400);
+                if (!ok) return Results.Problem("The AI insight does not exist.", statusCode: 400);
                 insightId = iid;
             }
-            else return Results.Problem("Neispravno mesto komentara.", statusCode: 400);
+            else return Results.Problem("Invalid comment location.", statusCode: 400);
 
             var newId = await conn.ExecuteScalarAsync<long>(
                 """
@@ -481,52 +481,52 @@ public static class TherapySessionEndpoints
     {
         var report = new List<string> { emotionSuggestion };
         if (historical is not null)
-            report.Add("U odnosu na uobičajeni nivo: " + DescribeVoiceChanges(current, historical));
+            report.Add("Compared with the usual level: " + DescribeVoiceChanges(current, historical));
         if (sameSession is not null)
-            report.Add("U odnosu na početak ove sesije: " + DescribeVoiceChanges(current, sameSession));
+            report.Add("Compared with the start of this session: " + DescribeVoiceChanges(current, sameSession));
 
         var questions = SuggestedTherapistQuestions(emotionLabel);
-        report.Add("Moguća otvorena pitanja za dalje (predlozi prema glasovnoj proceni):\n- " +
+        report.Add("Possible open questions to explore (suggestions based on the voice assessment):\n- " +
                    string.Join("\n- ", questions));
         return string.Join("\n", report);
     }
 
     private static string[] SuggestedTherapistQuestions(string emotionLabel) => emotionLabel switch
     {
-        "ljutnja" => new[]
+        "anger" => new[]
         {
-            "Šta vam je u toj situaciji bilo najteže?",
-            "Šta biste želeli da druga osoba razume o tome?"
+            "What was the hardest part of that situation for you?",
+            "What would you like the other person to understand about it?"
         },
-        "strah" => new[]
+        "fear" => new[]
         {
-            "Šta vam prolazi kroz glavu kada se to dogodi?",
-            "Šta bi vam pomoglo da se osećate dovoljno sigurno da nastavimo razgovor?"
+            "What goes through your mind when that happens?",
+            "What would help you feel safe enough for us to continue talking?"
         },
-        "tuga" => new[]
+        "sadness" => new[]
         {
-            "Kako ovo utiče na vas u svakodnevnom životu?",
-            "Šta biste želeli da bude drugačije, makar za mali korak?"
+            "How does this affect you in your everyday life?",
+            "What would you like to be different, even by one small step?"
         },
-        "radost" => new[]
+        "happiness" => new[]
         {
-            "Šta je doprinelo tome da se osećate ovako?",
-            "Šta biste voleli da ponesete iz ovog iskustva?"
+            "What contributed to you feeling this way?",
+            "What would you like to take away from this experience?"
         },
-        "gađenje" => new[]
+        "disgust" => new[]
         {
-            "Šta vam je u vezi s tim najneprijatnije?",
-            "Šta bi vam pomoglo da o ovome pričamo na način koji vam odgovara?"
+            "What is the most unpleasant part of this for you?",
+            "What would help us talk about this in a way that feels right for you?"
         },
-        "iznenađenje" => new[]
+        "surprise" => new[]
         {
-            "Šta vas je u toj situaciji najviše iznenadilo?",
-            "Kako sada gledate na to što se dogodilo?"
+            "What surprised you the most in that situation?",
+            "How do you see what happened now?"
         },
         _ => new[]
         {
-            "Šta vam je trenutno najvažnije u vezi s ovom temom?",
-            "Da li postoji nešto o čemu biste želeli da vas dodatno pitam?"
+            "What matters most to you right now about this topic?",
+            "Is there anything you would like me to ask you more about?"
         }
     };
 
@@ -534,23 +534,23 @@ public static class TherapySessionEndpoints
     {
         var changes = new List<string>();
         AddDirectionalChange(changes, current.PitchMedianHz, reference.PitchMedianHz, 15,
-            "niži ton glasa", "viši ton glasa");
+            "lower voice pitch", "higher voice pitch");
         AddDirectionalChange(changes, current.PitchRangeHz, reference.PitchRangeHz, 15,
-            "manje promenljiv ton", "izraženije promenljiv ton");
+            "less varied pitch", "more varied pitch");
         AddDirectionalChange(changes, current.RmsDbfs, reference.RmsDbfs, 3,
-            "tiši glasovni signal", "jači glasovni signal");
+            "quieter voice signal", "louder voice signal");
         AddDirectionalChange(changes, current.SpeechActivityPercent, reference.SpeechActivityPercent, 10,
-            "manje govorne aktivnosti", "više govorne aktivnosti");
+            "less speech activity", "more speech activity");
 
         var pauseDurationChange = AddDirectionalChange(changes, current.PauseDurationPercent,
-            reference.PauseDurationPercent, 8, "kraće pauze", "duže pauze");
+            reference.PauseDurationPercent, 8, "shorter pauses", "longer pauses");
         if (!pauseDurationChange)
             AddDirectionalChange(changes, current.PauseCountPerMinute, reference.PauseCountPerMinute, 2,
-                "ređe pauze", "češće pauze");
+                "fewer pauses", "more frequent pauses");
 
         return changes.Count == 0
-            ? "glas je sličan referenci, bez izraženih promena."
-            : string.Join(", ", changes) + ". Vredi otvoreno proveriti sa pacijentom kako se oseća u ovom trenutku.";
+            ? "the voice is similar to the reference, with no pronounced changes."
+            : string.Join(", ", changes) + ". It is worth openly checking with the patient how they are feeling right now.";
     }
 
     private static bool AddDirectionalChange(List<string> changes, double? current, double? reference,

@@ -14,7 +14,7 @@ public class TokenService
 
     public static SymmetricSecurityKey GetKey(IConfiguration config) =>
         new(Encoding.UTF8.GetBytes(config["Jwt:Key"]
-            ?? throw new InvalidOperationException("Nedostaje Jwt:Key u appsettings.json")));
+            ?? throw new InvalidOperationException("Jwt:Key is missing in appsettings.json")));
 
     public string CreateToken(UserRow user)
     {

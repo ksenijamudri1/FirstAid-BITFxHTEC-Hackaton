@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MindCare za terapeute - Dodaj pacijenta</title>
+  <title>MindCare for therapists - Add patient</title>
   <script src="js/device-guard.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
@@ -12,60 +12,60 @@
 </head>
 <body>
   <main class="page page-narrow">
-    <h1 class="page-title">Dodaj pacijenta</h1>
-    <p class="page-sub">Ako pacijent koristi MindCare mobilnu aplikaciju sa istom email adresom, njegove AI sesije će se automatski prikazati u kartonu.</p>
+    <h1 class="page-title">Add patient</h1>
+    <p class="page-sub">If the patient uses the MindCare mobile app with the same email address, their AI sessions will automatically appear in their chart.</p>
 
     <form class="panel" id="form" novalidate>
       <div id="formAlert" class="alert alert-error hidden"></div>
 
       <div class="form-grid">
         <div class="field">
-          <label for="firstName">Ime</label>
+          <label for="firstName">First name</label>
           <input class="input" id="firstName" name="firstName" autocomplete="off" required>
           <div class="field-error" data-for="firstName"></div>
         </div>
         <div class="field">
-          <label for="lastName">Prezime</label>
+          <label for="lastName">Last name</label>
           <input class="input" id="lastName" name="lastName" autocomplete="off" required>
           <div class="field-error" data-for="lastName"></div>
         </div>
         <div class="field">
           <label for="email">Email</label>
-          <input class="input" id="email" name="email" type="email" autocomplete="off" placeholder="pacijent@primer.com" required>
+          <input class="input" id="email" name="email" type="email" autocomplete="off" placeholder="patient@example.com" required>
           <div class="field-error" data-for="email"></div>
         </div>
         <div class="field">
-          <label for="phone">Broj telefona <span class="muted">(opciono)</span></label>
-          <input class="input" id="phone" name="phone" type="tel" autocomplete="off" placeholder="+381 6x xxx xxxx">
+          <label for="phone">Phone number <span class="muted">(optional)</span></label>
+          <input class="input" id="phone" name="phone" type="tel" autocomplete="off" placeholder="+1 555 123 4567">
           <div class="field-error" data-for="phone"></div>
         </div>
         <div class="field">
-          <label for="dateOfBirth">Datum rođenja</label>
+          <label for="dateOfBirth">Date of birth</label>
           <input class="input" id="dateOfBirth" name="dateOfBirth" type="date" required>
           <div class="field-error" data-for="dateOfBirth"></div>
         </div>
         <div class="field">
-          <label>Pol</label>
-          <div class="segmented" id="gender" role="radiogroup" aria-label="Pol">
-            <button type="button" data-value="female" role="radio" aria-checked="false">Ženski</button>
-            <button type="button" data-value="male" role="radio" aria-checked="false">Muški</button>
-            <button type="button" data-value="other" role="radio" aria-checked="false">Drugo</button>
+          <label>Gender</label>
+          <div class="segmented" id="gender" role="radiogroup" aria-label="Gender">
+            <button type="button" data-value="female" role="radio" aria-checked="false">Female</button>
+            <button type="button" data-value="male" role="radio" aria-checked="false">Male</button>
+            <button type="button" data-value="other" role="radio" aria-checked="false">Other</button>
           </div>
           <div class="field-error" data-for="gender"></div>
         </div>
       </div>
 
       <section class="account-box">
-        <h2>Nalog za mobilnu aplikaciju <span class="muted">(opciono)</span></h2>
-        <p>Ako pacijent još nema nalog, unesite lozinku da biste mu omogućili prijavu u MindCare aplikaciju. Ako već ima nalog, ostavite ova polja prazna.</p>
+        <h2>Mobile app account <span class="muted">(optional)</span></h2>
+        <p>If the patient doesn't have an account yet, enter a password so they can sign in to the MindCare app. If they already have an account, leave these fields empty.</p>
         <div class="form-grid">
           <div class="field">
-            <label for="password">Lozinka</label>
+            <label for="password">Password</label>
             <input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="8">
             <div class="field-error" data-for="password"></div>
           </div>
           <div class="field">
-            <label for="confirmPassword">Potvrda lozinke</label>
+            <label for="confirmPassword">Confirm password</label>
             <input class="input" id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password">
             <div class="field-error" data-for="confirmPassword"></div>
           </div>
@@ -74,30 +74,30 @@
 
       <!-- Pojavljuje se samo za maloletne pacijente (mlađe od 18 godina) -->
       <section class="guardian-box hidden" id="guardianBox">
-        <h3>Podaci o roditelju / staratelju</h3>
-        <p>Pacijent je maloletan (<span id="ageLabel"></span>). Unesite podatke jednog roditelja.</p>
+        <h3>Parent / guardian details</h3>
+        <p>The patient is a minor (<span id="ageLabel"></span>). Enter the details of one parent.</p>
         <div class="form-grid">
           <div class="field">
-            <label for="gFirst">Ime roditelja</label>
+            <label for="gFirst">Parent's first name</label>
             <input class="input" id="gFirst" name="guardian.firstName" autocomplete="off">
             <div class="field-error" data-for="guardian.firstName"></div>
           </div>
           <div class="field">
-            <label for="gLast">Prezime roditelja</label>
+            <label for="gLast">Parent's last name</label>
             <input class="input" id="gLast" name="guardian.lastName" autocomplete="off">
             <div class="field-error" data-for="guardian.lastName"></div>
           </div>
           <div class="field full">
-            <label for="gPhone">Broj telefona roditelja</label>
-            <input class="input" id="gPhone" name="guardian.phone" type="tel" autocomplete="off" placeholder="+381 6x xxx xxxx">
+            <label for="gPhone">Parent's phone number</label>
+            <input class="input" id="gPhone" name="guardian.phone" type="tel" autocomplete="off" placeholder="+1 555 123 4567">
             <div class="field-error" data-for="guardian.phone"></div>
           </div>
         </div>
       </section>
 
       <div class="form-actions">
-        <a class="btn btn-outline" href="home.html">Otkaži</a>
-        <button class="btn btn-primary" type="submit">Sačuvaj pacijenta</button>
+        <a class="btn btn-outline" href="home.html">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save patient</button>
       </div>
     </form>
   </main>
@@ -133,7 +133,7 @@
         const minor = isMinor();
         if (minor && guardianBox.classList.contains("hidden")) guardianBox.classList.add("reveal");
         guardianBox.classList.toggle("hidden", !minor);
-        if (minor) document.getElementById("ageLabel").textContent = `${Fmt.age(dob.value)} god.`;
+        if (minor) document.getElementById("ageLabel").textContent = `${Fmt.age(dob.value)} years old`;
       });
 
       form.addEventListener("submit", async e => {
@@ -141,12 +141,12 @@
         const v = name => form.querySelector(`[name="${name}"]`).value.trim();
         const errors = {};
         if (password.value || confirmPassword.value) {
-          if (password.value.length < 8) errors.password = ["Lozinka mora imati najmanje 8 karaktera."];
-          if (password.value !== confirmPassword.value) errors.confirmPassword = ["Lozinke se ne poklapaju."];
+          if (password.value.length < 8) errors.password = ["Password must be at least 8 characters long."];
+          if (password.value !== confirmPassword.value) errors.confirmPassword = ["Passwords do not match."];
         }
         showFieldErrors(form, errors);
         if (Object.keys(errors).length) {
-          alertBox.textContent = "Proverite označena polja.";
+          alertBox.textContent = "Please check the highlighted fields.";
           alertBox.classList.remove("hidden");
           return;
         }
@@ -168,7 +168,7 @@
         } catch (err) {
           const serverErrors = err.errors || {};
           showFieldErrors(form, serverErrors);
-          alertBox.textContent = Object.keys(serverErrors).length ? "Proverite označena polja." : err.message;
+          alertBox.textContent = Object.keys(serverErrors).length ? "Please check the highlighted fields." : err.message;
           alertBox.classList.remove("hidden");
         } finally {
           btn.disabled = false;

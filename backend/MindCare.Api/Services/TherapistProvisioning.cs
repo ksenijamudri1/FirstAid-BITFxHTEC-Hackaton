@@ -27,17 +27,17 @@ public static class TherapistProvisioning
         var company = Get("company");
 
         var errors = new List<string>();
-        if (!IsValidEmail(email)) errors.Add("--email: neispravna email adresa");
-        if (password.Length < 8) errors.Add("--password: najmanje 8 karaktera");
-        if (!Regex.IsMatch(pib, "^[0-9]{9}$")) errors.Add("--pib: PIB mora imati tačno 9 cifara");
-        if (!Regex.IsMatch(mb, "^[0-9]{8}$")) errors.Add("--mb: matični broj firme mora imati tačno 8 cifara");
+        if (!IsValidEmail(email)) errors.Add("--email: invalid email address");
+        if (password.Length < 8) errors.Add("--password: at least 8 characters");
+        if (!Regex.IsMatch(pib, "^[0-9]{9}$")) errors.Add("--pib: the tax ID (PIB) must have exactly 9 digits");
+        if (!Regex.IsMatch(mb, "^[0-9]{8}$")) errors.Add("--mb: the company registration number must have exactly 8 digits");
 
         if (errors.Count > 0)
         {
-            Console.Error.WriteLine("Greške:\n  " + string.Join("\n  ", errors));
+            Console.Error.WriteLine("Errors:\n  " + string.Join("\n  ", errors));
             Console.Error.WriteLine(
-                "\nUpotreba: dotnet run -- create-therapist --email dr@firma.rs --password \"Lozinka123\" " +
-                "--pib 123456789 --mb 12345678 [--name \"Ime Prezime\"] [--company \"Naziv firme\"]");
+                "\nUsage: dotnet run -- create-therapist --email dr@company.com --password \"Password123\" " +
+                "--pib 123456789 --mb 12345678 [--name \"First Last\"] [--company \"Company name\"]");
             return 1;
         }
 
@@ -70,12 +70,12 @@ public static class TherapistProvisioning
             await insertProfile.ExecuteNonQueryAsync();
 
             await tx.CommitAsync();
-            Console.WriteLine($"Kreiran nalog psihoterapeuta #{id}: {email} (PIB {pib}, MB {mb})");
+            Console.WriteLine($"Created psychotherapist account #{id}: {email} (tax ID {pib}, reg. no. {mb})");
             return 0;
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
-            Console.Error.WriteLine($"Nalog sa email adresom {email} već postoji.");
+            Console.Error.WriteLine($"An account with the email address {email} already exists.");
             return 1;
         }
     }

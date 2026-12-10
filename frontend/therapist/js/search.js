@@ -70,8 +70,8 @@
     if (current > pages && total > 0) { page = pages; load(); return; }
 
     info.textContent = query
-      ? `${total} ${total === 1 ? "pacijent odgovara" : "pacijenata odgovara"} pretrazi "${query}"`
-      : `Ukupno pacijenata: ${total}`;
+      ? `${total} ${total === 1 ? "patient matches" : "patients match"} "${query}"`
+      : `Total patients: ${total}`;
 
     rows.innerHTML = "";
     for (const p of items) {
@@ -82,10 +82,10 @@
         <td><span class="person"><span class="avatar">${escapeHtml(Fmt.initials(p.firstName, p.lastName))}</span>
             <span>${highlight(full)}</span></span></td>
         <td>${escapeHtml(p.email)}</td>
-        <td>${Fmt.date(p.dateOfBirth)} <span class="muted">(${Fmt.age(p.dateOfBirth)} god.)</span></td>
+        <td>${Fmt.date(p.dateOfBirth)} <span class="muted">(${Fmt.age(p.dateOfBirth)} yrs)</span></td>
         <td>${Labels.gender[p.gender] || "-"}</td>
         <td>${p.sessionCount}</td>
-        <td>${p.lastSessionAt ? Fmt.dateTime(p.lastSessionAt) : '<span class="muted">nema</span>'}</td>`;
+        <td>${p.lastSessionAt ? Fmt.dateTime(p.lastSessionAt) : '<span class="muted">none</span>'}</td>`;
       const open = () => location.href = `patient.html?id=${p.id}`;
       tr.addEventListener("click", open);
       tr.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
@@ -95,8 +95,8 @@
     empty.classList.toggle("hidden", items.length > 0);
     if (!items.length) {
       empty.innerHTML = query
-        ? `<span class="emoji">🔍</span>Nijedan pacijent ne odgovara pretrazi "${escapeHtml(query)}".`
-        : `<span class="emoji">🌱</span>Još nemate pacijenata. <a href="add-patient.html">Dodajte prvog pacijenta</a>.`;
+        ? `<span class="emoji">🔍</span>No patients match "${escapeHtml(query)}".`
+        : `<span class="emoji">🌱</span>You don't have any patients yet. <a href="add-patient.html">Add your first patient</a>.`;
     }
 
     renderPager(current, pages, total, size);
@@ -107,7 +107,7 @@
     if (total === 0) return;
     const from = (current - 1) * size + 1, to = Math.min(current * size, total);
     const left = document.createElement("span");
-    left.textContent = `Prikazano ${from}-${to} od ${total}`;
+    left.textContent = `Showing ${from}-${to} of ${total}`;
 
     const nav = document.createElement("div");
     nav.className = "pages";

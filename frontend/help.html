@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f4fe">
-  <title>MindCare - Pomoć</title>
+  <title>MindCare - Help</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/styles.css">
@@ -12,25 +12,25 @@
 <body data-page="help">
   <main class="app">
     <header class="topbar">
-      <button class="icon-btn" id="backBtn" aria-label="Nazad"></button>
-      <h1>Pomoć</h1>
+      <button class="icon-btn" id="backBtn" aria-label="Back"></button>
+      <h1>Help</h1>
       <span></span>
     </header>
 
     <section class="content">
       <div class="crisis" role="alert">
-        <h2><span id="alertIcon" style="width:20px;height:20px;display:inline-flex;"></span> Ako si u krizi:</h2>
+        <h2><span id="alertIcon" style="width:20px;height:20px;display:inline-flex;"></span> If you are in crisis:</h2>
         <ul>
-          <li>Idi u najbližu bolnicu ili hitnu službu.</li>
-          <li>Odmah se javi prijatelju ili članu porodice kome veruješ.</li>
-          <li>Zakaži razgovor sa svojim lekarom ili savetnikom što je pre moguće.</li>
-          <li>Pozovi lokalnu kriznu liniju.</li>
+          <li>Go to the nearest hospital or emergency room.</li>
+          <li>Reach out right away to a friend or family member you trust.</li>
+          <li>Schedule a talk with your doctor or counselor as soon as possible.</li>
+          <li>Call your local crisis line (in the US, call or text 988).</li>
         </ul>
-        <a class="call-btn" id="callBtn" href="tel:194"></a>
+        <a class="call-btn" id="callBtn" href="tel:911"></a>
       </div>
 
       <p class="muted" style="margin: 18px 4px 0; line-height: 1.5;">
-        MindCare asistent nije zamena za stručnu pomoć. Ako ti je život u opasnosti, odmah pozovi hitnu službu.
+        The MindCare assistant is not a substitute for professional help. If your life is in danger, call emergency services right away.
       </p>
     </section>
   </main>
@@ -39,7 +39,7 @@
   <script src="js/ui.js"></script>
   <script>
     document.getElementById("alertIcon").innerHTML = Icons.alert;
-    document.getElementById("callBtn").innerHTML = `${Icons.phone} Hitna pomoć - 194`;
+    document.getElementById("callBtn").innerHTML = `${Icons.phone} Emergency services - 911`;
 
     const back = document.getElementById("backBtn");
     back.innerHTML = Icons.back;

@@ -23,15 +23,15 @@
   if (token) {
     requestForm.classList.add("hidden");
     resetForm.classList.remove("hidden");
-    document.querySelector(".auth-hero .brand").textContent = "Postavite novu lozinku";
-    document.querySelector(".auth-hero .subtitle").textContent = "Izaberite novu lozinku za svoj nalog.";
+    document.querySelector(".auth-hero .brand").textContent = "Set a new password";
+    document.querySelector(".auth-hero .subtitle").textContent = "Choose a new password for your account.";
   }
 
   requestForm.addEventListener("submit", async event => {
     event.preventDefault();
     const email = requestForm.email.value.trim();
     if (!email) {
-      showAlert("Unesite email adresu.");
+      showAlert("Enter your email address.");
       return;
     }
 
@@ -56,11 +56,11 @@
     const password = resetForm.password.value;
     const confirmPassword = resetForm.confirmPassword.value;
     if (password.length < 8) {
-      showAlert("Lozinka mora imati najmanje 8 karaktera.");
+      showAlert("Password must be at least 8 characters long.");
       return;
     }
     if (password !== confirmPassword) {
-      showAlert("Lozinke se ne poklapaju.");
+      showAlert("Passwords do not match.");
       return;
     }
 

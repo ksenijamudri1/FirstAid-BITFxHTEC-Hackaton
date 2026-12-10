@@ -17,51 +17,51 @@ public static class NoteTemplates
 
     public static readonly NoteTemplate[] All =
     {
-        new("SOAP", "SOAP", "Subjektivno, Objektivno, Procena, Plan", new NoteSection[]
+        new("SOAP", "SOAP", "Subjective, Objective, Assessment, Plan", new NoteSection[]
         {
-            new("S", "S - Subjektivno", "Šta pacijent navodi: tegobe, osećanja, citati."),
-            new("O", "O - Objektivno", "Zapažanja terapeuta: ponašanje, afekat, izgled, test rezultati."),
-            new("A", "A - Procena", "Klinička procena i tumačenje, napredak ka ciljevima."),
-            new("P", "P - Plan", "Sledeći koraci, domaći zadatak, termin sledeće sesije."),
+            new("S", "S - Subjective", "What the patient reports: complaints, feelings, quotes."),
+            new("O", "O - Objective", "Therapist observations: behavior, affect, appearance, test results."),
+            new("A", "A - Assessment", "Clinical assessment and interpretation, progress toward goals."),
+            new("P", "P - Plan", "Next steps, homework, next session appointment."),
         }),
-        new("DAP", "DAP", "Podaci, Procena, Plan", new NoteSection[]
+        new("DAP", "DAP", "Data, Assessment, Plan", new NoteSection[]
         {
-            new("D", "D - Podaci", "Subjektivni i objektivni podaci sa sesije."),
-            new("A", "A - Procena", "Tumačenje podataka i napredak."),
-            new("P", "P - Plan", "Intervencije i plan za naredni period."),
+            new("D", "D - Data", "Subjective and objective data from the session."),
+            new("A", "A - Assessment", "Interpretation of the data and progress."),
+            new("P", "P - Plan", "Interventions and plan for the upcoming period."),
         }),
-        new("BIRP", "BIRP", "Ponašanje, Intervencija, Odgovor, Plan", new NoteSection[]
+        new("BIRP", "BIRP", "Behavior, Intervention, Response, Plan", new NoteSection[]
         {
-            new("B", "B - Ponašanje", "Ponašanje i stanje pacijenta tokom sesije."),
-            new("I", "I - Intervencija", "Tehnike i intervencije koje je terapeut primenio."),
-            new("R", "R - Odgovor", "Kako je pacijent reagovao na intervencije."),
-            new("P", "P - Plan", "Plan daljeg rada."),
+            new("B", "B - Behavior", "The patient's behavior and state during the session."),
+            new("I", "I - Intervention", "Techniques and interventions applied by the therapist."),
+            new("R", "R - Response", "How the patient responded to the interventions."),
+            new("P", "P - Plan", "Plan for further work."),
         }),
-        new("GIRP", "GIRP", "Cilj, Intervencija, Odgovor, Plan", new NoteSection[]
+        new("GIRP", "GIRP", "Goal, Intervention, Response, Plan", new NoteSection[]
         {
-            new("G", "G - Cilj", "Terapijski cilj na koji se sesija odnosi."),
-            new("I", "I - Intervencija", "Primenjene intervencije."),
-            new("R", "R - Odgovor", "Odgovor pacijenta."),
-            new("P", "P - Plan", "Plan daljeg rada."),
+            new("G", "G - Goal", "The therapeutic goal the session addresses."),
+            new("I", "I - Intervention", "Interventions applied."),
+            new("R", "R - Response", "The patient's response."),
+            new("P", "P - Plan", "Plan for further work."),
         }),
-        new("PIE", "PIE", "Problem, Intervencija, Evaluacija", new NoteSection[]
+        new("PIE", "PIE", "Problem, Intervention, Evaluation", new NoteSection[]
         {
-            new("P", "P - Problem", "Problem na kome se radilo."),
-            new("I", "I - Intervencija", "Šta je urađeno."),
-            new("E", "E - Evaluacija", "Rezultat i efekat intervencije."),
+            new("P", "P - Problem", "The problem that was worked on."),
+            new("I", "I - Intervention", "What was done."),
+            new("E", "E - Evaluation", "Outcome and effect of the intervention."),
         }),
-        new("INTAKE", "Prvi intervju (Intake)", "Inicijalna procena novog pacijenta", new NoteSection[]
+        new("INTAKE", "Intake interview", "Initial assessment of a new patient", new NoteSection[]
         {
-            new("REASON", "Razlog dolaska", "Glavna tegoba svojim rečima pacijenta."),
-            new("HISTORY", "Anamneza", "Lična, porodična i medicinska istorija, prethodni tretmani."),
-            new("MSE", "Psihički status", "Izgled, raspoloženje, afekat, mišljenje, uvid."),
-            new("RISK", "Procena rizika", "Rizik od samopovređivanja ili povređivanja drugih."),
-            new("GOALS", "Ciljevi terapije", "Dogovoreni ciljevi."),
-            new("PLAN", "Plan tretmana", "Učestalost sesija, pristup, naredni koraci."),
+            new("REASON", "Reason for referral", "Main complaint in the patient's own words."),
+            new("HISTORY", "History", "Personal, family and medical history, previous treatments."),
+            new("MSE", "Mental status exam", "Appearance, mood, affect, thought, insight."),
+            new("RISK", "Risk assessment", "Risk of self-harm or harm to others."),
+            new("GOALS", "Therapy goals", "Agreed-upon goals."),
+            new("PLAN", "Treatment plan", "Session frequency, approach, next steps."),
         }),
-        new("FREE", "Slobodne beleške", "Bez strukture", new NoteSection[]
+        new("FREE", "Free-form notes", "No structure", new NoteSection[]
         {
-            new("NOTES", "Beleške", "Slobodan unos."),
+            new("NOTES", "Notes", "Free-form entry."),
         }),
     };
 

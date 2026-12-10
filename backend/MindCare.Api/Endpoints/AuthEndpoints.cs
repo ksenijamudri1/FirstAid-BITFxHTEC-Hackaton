@@ -39,20 +39,20 @@ public static class AuthEndpoints
         var name = req.FullName?.Trim() ?? "";
         var role = req.Role?.Trim().ToLowerInvariant() ?? "";
 
-        if (!IsValidEmail(email)) errors["email"] = new[] { "Unesite ispravnu email adresu." };
+        if (!IsValidEmail(email)) errors["email"] = new[] { "Enter a valid email address." };
         if (string.IsNullOrWhiteSpace(req.Password) || req.Password.Length < 8)
-            errors["password"] = new[] { "Lozinka mora imati najmanje 8 karaktera." };
+            errors["password"] = new[] { "Password must be at least 8 characters long." };
         if (req.Password != req.ConfirmPassword)
-            errors["confirmPassword"] = new[] { "Lozinke se ne poklapaju." };
-        if (name.Length < 2) errors["fullName"] = new[] { "Unesite ime." };
+            errors["confirmPassword"] = new[] { "Passwords do not match." };
+        if (name.Length < 2) errors["fullName"] = new[] { "Enter your name." };
         if (req.DateOfBirth is null || req.DateOfBirth.Value.Date >= DateTime.Today ||
             req.DateOfBirth.Value.Date < DateTime.Today.AddYears(-120))
-            errors["dateOfBirth"] = new[] { "Unesite ispravan datum rođenja." };
-        if (!Roles.IsValid(role)) errors["role"] = new[] { "Izaberite ulogu." };
+            errors["dateOfBirth"] = new[] { "Enter a valid date of birth." };
+        if (!Roles.IsValid(role)) errors["role"] = new[] { "Choose a role." };
         // Psihoterapeuti nemaju registraciju - nalog se kreira prilikom kupovine proizvoda
         // (email, lozinka, PIB i matični broj firme), vidi "create-therapist" u README.
         if (role == Roles.Psychotherapist)
-            errors["role"] = new[] { "Nalozi psihoterapeuta se ne registruju ovde - dobijaju se prilikom kupovine proizvoda." };
+            errors["role"] = new[] { "Psychotherapist accounts are not registered here - they are provided when the product is purchased." };
 
         if (errors.Count > 0) return Results.ValidationProblem(errors);
 
@@ -73,7 +73,7 @@ public static class AuthEndpoints
         {
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["email"] = new[] { "Nalog sa ovom email adresom već postoji." }
+                ["email"] = new[] { "An account with this email address already exists." }
             });
         }
     }
@@ -85,12 +85,12 @@ public static class AuthEndpoints
             "SELECT * FROM users WHERE LOWER(email) = LOWER(@email)", new { email = req.Email?.Trim() ?? "" });
 
         if (user is null || !PasswordHasher.Verify(req.Password ?? "", user.PasswordHash))
-            return Results.Problem("Pogrešan email ili lozinka.", statusCode: 401);
+            return Results.Problem("Incorrect email or password.", statusCode: 401);
 
         var requestedRole = req.Role?.Trim().ToLowerInvariant();
         if (requestedRole is not null &&
             (!Roles.IsValid(requestedRole) || !string.Equals(user.Role, requestedRole, StringComparison.OrdinalIgnoreCase)))
-            return Results.Problem("Pogrešan email ili lozinka.", statusCode: 401);
+            return Results.Problem("Incorrect email or password.", statusCode: 401);
 
         return Results.Ok(new AuthResponse(tokens.CreateToken(user), UserDto.From(user)));
     }
@@ -108,15 +108,15 @@ public static class AuthEndpoints
         if (!IsValidEmail(email))
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["email"] = new[] { "Unesite ispravnu email adresu." }
+                ["email"] = new[] { "Enter a valid email address." }
             });
 
         var publicBaseUrl = config["Email:PublicBaseUrl"];
         if (!emailSender.IsConfigured || !Uri.TryCreate(publicBaseUrl, UriKind.Absolute, out var publicUri) ||
             (publicUri.Scheme != Uri.UriSchemeHttps && !(publicUri.IsLoopback && publicUri.Scheme == Uri.UriSchemeHttp)))
-            return Results.Problem("Slanje emaila nije podešeno. Obratite se administratoru.", statusCode: 503);
+            return Results.Problem("Email delivery is not configured. Please contact the administrator.", statusCode: 503);
 
-        const string genericMessage = "Ako nalog postoji, poslaćemo email sa linkom za promenu lozinke.";
+        const string genericMessage = "If the account exists, we will send an email with a link to reset your password.";
         await using var conn = await db.OpenAsync(ct);
         var userId = await conn.QuerySingleOrDefaultAsync<int?>(
             "SELECT id FROM users WHERE LOWER(email) = LOWER(@email)", new { email });
@@ -156,11 +156,11 @@ public static class AuthEndpoints
     private static async Task<IResult> CompletePasswordReset(CompletePasswordResetRequest request, Db db)
     {
         if (string.IsNullOrWhiteSpace(request.Token) || request.Token.Length > 256)
-            return Results.Problem("Link za promenu lozinke nije ispravan ili je istekao.", statusCode: 400);
+            return Results.Problem("The password reset link is invalid or has expired.", statusCode: 400);
         if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 8)
             return Results.ValidationProblem(new Dictionary<string, string[]>
             {
-                ["password"] = new[] { "Lozinka mora imati najmanje 8 karaktera." }
+                ["password"] = new[] { "Password must be at least 8 characters long." }
             });
 
         var tokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.Token)));
@@ -174,7 +174,7 @@ public static class AuthEndpoints
         if (userId is null)
         {
             await tx.RollbackAsync();
-            return Results.Problem("Link za promenu lozinke nije ispravan ili je istekao.", statusCode: 400);
+            return Results.Problem("The password reset link is invalid or has expired.", statusCode: 400);
         }
 
         await conn.ExecuteAsync("UPDATE users SET password_hash = @passwordHash WHERE id = @userId",
@@ -183,7 +183,7 @@ public static class AuthEndpoints
             new { tokenHash }, tx);
         await tx.CommitAsync();
 
-        return Results.Ok(new { message = "Lozinka je promenjena. Sada se možete prijaviti." });
+        return Results.Ok(new { message = "Your password has been changed. You can now sign in." });
     }
 
     private sealed record PasswordResetRequest(string? Email);

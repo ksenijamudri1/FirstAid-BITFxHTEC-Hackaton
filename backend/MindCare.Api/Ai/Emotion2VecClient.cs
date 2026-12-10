@@ -6,17 +6,17 @@ namespace MindCare.Api.Ai;
 
 public sealed class Emotion2VecClient(HttpClient httpClient) : IAudioEmotionRecognizer
 {
-    private static readonly IReadOnlyDictionary<string, string> SerbianLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    private static readonly IReadOnlyDictionary<string, string> EnglishLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        ["angry"] = "ljutnja",
-        ["disgusted"] = "gađenje",
-        ["fearful"] = "strah",
-        ["happy"] = "radost",
-        ["neutral"] = "neutralno",
-        ["other"] = "drugo",
-        ["sad"] = "tuga",
-        ["surprised"] = "iznenađenje",
-        ["unknown"] = "neizvesno"
+        ["angry"] = "anger",
+        ["disgusted"] = "disgust",
+        ["fearful"] = "fear",
+        ["happy"] = "happiness",
+        ["neutral"] = "neutral",
+        ["other"] = "other",
+        ["sad"] = "sadness",
+        ["surprised"] = "surprise",
+        ["unknown"] = "uncertain"
     };
 
     public string ModelName => "emotion2vec_plus_large";
@@ -41,7 +41,7 @@ public sealed class Emotion2VecClient(HttpClient httpClient) : IAudioEmotionReco
             throw new InvalidDataException("Emotion2Vec service returned no emotion labels for detected speech.");
 
         var labels = result.Labels
-            .Select(label => SerbianLabels.TryGetValue(label, out var translated) ? translated : null)
+            .Select(label => EnglishLabels.TryGetValue(label, out var translated) ? translated : null)
             .Where(label => label is not null)
             .Cast<string>()
             .Distinct(StringComparer.OrdinalIgnoreCase)

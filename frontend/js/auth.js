@@ -33,7 +33,7 @@
   loginForm.addEventListener("submit", e => {
     e.preventDefault();
     const fd = new FormData(loginForm);
-    if (!fd.get("email") || !fd.get("password")) { showAlert("Unesite email i lozinku."); return; }
+    if (!fd.get("email") || !fd.get("password")) { showAlert("Enter your email and password."); return; }
 
     submit(loginForm, async () => {
       const res = await api("/api/auth/login", {

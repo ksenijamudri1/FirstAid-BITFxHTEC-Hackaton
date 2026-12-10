@@ -11,7 +11,7 @@ public class Db
     public Db(IConfiguration config)
     {
         _connectionString = config.GetConnectionString("Default")
-            ?? throw new InvalidOperationException("Nedostaje ConnectionStrings:Default u appsettings.json");
+            ?? throw new InvalidOperationException("ConnectionStrings:Default is missing in appsettings.json");
     }
 
     public string ConnectionString => _connectionString;

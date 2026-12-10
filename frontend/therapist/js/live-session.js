@@ -19,7 +19,7 @@
     data = await api(`/api/therapist/sessions/${sessionId}`);
   } catch (err) {
     document.querySelector(".live-notebook").innerHTML =
-      `<div class="alert alert-error">${err.status === 404 ? "Sesija nije pronađena." : escapeHtml(err.message)}</div>`;
+      `<div class="alert alert-error">${err.status === 404 ? "Session not found." : escapeHtml(err.message)}</div>`;
     return;
   }
   const { session, patient, template } = data;
@@ -32,17 +32,17 @@
   const nb = new Notebook($("notebook"), {
     hints,
     onChange: scheduleSave,
-    emptyText: "Transkript će se pojaviti ovde kada pokrenete snimanje. " +
-      "Ispod svakog dela transkripta ili AI komentara možete dodati svoj komentar."
+    emptyText: "The transcript will appear here once you start recording. " +
+      "You can add your own comment below each part of the transcript or AI comment."
   });
   nb.setCells(Notebook.fromLive(data.cells));
 
   $("topic").textContent = session.topic;
-  document.title = `${patient.firstName} ${patient.lastName} - sesija u toku`;
+  document.title = `${patient.firstName} ${patient.lastName} - session in progress`;
   $("meta").innerHTML = `
     <b>${escapeHtml(patient.firstName)} ${escapeHtml(patient.lastName)}</b>
-    ${escapeHtml(template?.name || session.noteTemplate)} · planirano ${session.plannedDurationMin} min<br>
-    Početak: ${Fmt.dateTime(session.startedAt)}`;
+    ${escapeHtml(template?.name || session.noteTemplate)} · planned ${session.plannedDurationMin} min<br>
+    Started: ${Fmt.dateTime(session.startedAt)}`;
 
   // ------------------------------------------------------------------
   // Automatsko čuvanje beleški i komentara
@@ -51,7 +51,7 @@
   const setSaveState = t => $("saveState").textContent = t;
 
   function scheduleSave() {
-    setSaveState("Nesačuvane izmene...");
+    setSaveState("Unsaved changes...");
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 1200);
   }
@@ -60,15 +60,15 @@
     clearTimeout(saveTimer);
     if (saving) { saveAgain = true; return; }
     const changes = nb.getChanges();
-    if (nb.isEmpty(changes)) { if (!nb.hasChanges()) setSaveState("Sve je sačuvano ✓"); return; }
+    if (nb.isEmpty(changes)) { if (!nb.hasChanges()) setSaveState("All changes saved ✓"); return; }
     saving = true;
-    setSaveState("Čuvanje...");
+    setSaveState("Saving...");
     try {
       const res = await api(`/api/therapist/sessions/${sessionId}/notebook`, { method: "PUT", body: changes });
       nb.applySaved(changes, res);
-      setSaveState(nb.hasChanges() ? "Nesačuvane izmene..." : `Sačuvano ✓ ${Fmt.time(new Date())}`);
+      setSaveState(nb.hasChanges() ? "Unsaved changes..." : `Saved ✓ ${Fmt.time(new Date())}`);
     } catch (err) {
-      setSaveState("Greška pri čuvanju - ponovni pokušaj za 4 s");
+      setSaveState("Save failed - retrying in 4 s");
       saveTimer = setTimeout(save, 4000);
     } finally {
       saving = false;
@@ -107,7 +107,7 @@
         });
         nb.appendCells(Notebook.fromLive(cells));
       } catch (err) {
-        toast(`Transkript nije sačuvan: ${err.message}`);
+        toast(`Transcript not saved: ${err.message}`);
       }
     });
     return queue;
@@ -146,7 +146,7 @@
       if ($("soundOn").checked && !soundFired && elapsed >= Number($("soundMin").value) * 60) {
         soundFired = true;
         beep();
-        toast(`Podsetnik: prošlo je ${$("soundMin").value} minuta sesije.`, 6000);
+        toast(`Reminder: ${$("soundMin").value} minutes of the session have passed.`, 6000);
       }
       if ($("autoEndOn").checked && elapsed >= Number($("autoEndMin").value) * 60) finishSession();
     }, 1000);
@@ -179,9 +179,9 @@
     const current = micSelect.value;
     const devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
     micSelect.innerHTML = "";
-    micSelect.add(new Option("Podrazumevani mikrofon", ""));
+    micSelect.add(new Option("Default microphone", ""));
     devices.filter(d => d.deviceId !== "default" && d.deviceId !== "communications").forEach((d, i) =>
-      micSelect.add(new Option(d.label || `Mikrofon ${i + 1}`, d.deviceId)));
+      micSelect.add(new Option(d.label || `Microphone ${i + 1}`, d.deviceId)));
     micSelect.value = [...micSelect.options].some(o => o.value === current) ? current : "";
   }
 
@@ -222,7 +222,7 @@
     // Promena mikrofona u toku snimanja: ponovo otvori uređaj i prepoznavanje govora
     stopEmotionCapture();
     stopRecognition();
-    try { await openMic(); startRecognition(); startEmotionCapture(); } catch (err) { toast("Izabrani mikrofon nije dostupan."); }
+    try { await openMic(); startRecognition(); startEmotionCapture(); } catch (err) { toast("The selected microphone is not available."); }
   });
   navigator.mediaDevices?.addEventListener?.("devicechange", listMics);
   listMics();
@@ -236,8 +236,8 @@
   const recognitionEndWaiters = new WeakMap();
 
   if (!SR) {
-    $("micNote").textContent = "Ovaj pregledač ne podržava automatsku transkripciju (koristite Chrome ili Edge). " +
-      "Možete koristiti ručni unos u transkript.";
+    $("micNote").textContent = "This browser does not support automatic transcription (use Chrome or Edge). " +
+      "You can enter the transcript manually.";
   }
 
   function startRecognition() {
@@ -245,7 +245,7 @@
     const currentRecognition = new SR();
     const recognizedSpeaker = speaker;
     recognition = currentRecognition;
-    currentRecognition.lang = "sr-RS";
+    currentRecognition.lang = "en-US";
     currentRecognition.continuous = true;
     currentRecognition.interimResults = true;
 
@@ -270,14 +270,14 @@
     currentRecognition.onerror = e => {
       if (recognition !== currentRecognition) return;
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        toast("Pregledač nije dozvolio prepoznavanje govora. Proverite dozvolu za mikrofon i koristite ručni unos.");
+        toast("The browser did not allow speech recognition. Check the microphone permission and use manual entry.");
         pauseRecording();
       } else if (e.error === "audio-capture") {
-        toast("Prepoznavanje govora ne može da pristupi mikrofonu. Proverite izabrani mikrofon.");
+        toast("Speech recognition cannot access the microphone. Check the selected microphone.");
         pauseRecording();
       } else if (e.error === "network") {
         recognitionRetryDelay = Math.min(recognitionRetryDelay * 2, 8000);
-        if (!recognitionErrorShown) toast("Veza sa servisom za transkripciju je prekinuta; pokušavam ponovo.");
+        if (!recognitionErrorShown) toast("Connection to the transcription service was lost; retrying.");
         recognitionErrorShown = true;
       }
     };
@@ -318,7 +318,7 @@
         }
       }
       if (recognition === currentRecognition) recognition = null;
-      if (!recognitionErrorShown) toast(`Transkripcija nije mogla da se pokrene: ${e.message || e.name}`);
+      if (!recognitionErrorShown) toast(`Transcription could not be started: ${e.message || e.name}`);
       recognitionErrorShown = true;
       recognitionRetryDelay = Math.min(recognitionRetryDelay * 2, 8000);
       if (state === "recording") {
@@ -401,9 +401,9 @@
     state = s;
     const status = $("recStatus");
     status.classList.toggle("recording", s === "recording");
-    $("recText").textContent = { idle: "Čeka mikrofon", recording: "Snimanje u toku", paused: "Pauzirano" }[s];
+    $("recText").textContent = { idle: "Waiting for microphone", recording: "Recording", paused: "Paused" }[s];
     $("recBtn").classList.toggle("recording", s === "recording");
-    $("recBtnText").textContent = s === "recording" ? "Pauziraj snimanje" : s === "paused" ? "Nastavi snimanje" : "Započni snimanje";
+    $("recBtnText").textContent = s === "recording" ? "Pause recording" : s === "paused" ? "Resume recording" : "Start recording";
     updateEmotionButton();
   }
 
@@ -420,7 +420,7 @@
   async function analyzeEmotionAudio(blob, offset, who, transcriptReady = queue) {
     if (who !== "patient" || speaker !== "patient") return;
     if (emotionBusy) {
-      if (!emotionFailureShown) toast("Analiza emocija još traje; ovaj kratki segment nije analiziran.");
+      if (!emotionFailureShown) toast("Emotion analysis is still running; this short segment was not analyzed.");
       return;
     }
 
@@ -440,7 +440,7 @@
       emotionFailureShown = false;
     } catch (err) {
       if (err.name !== "AbortError") {
-        if (!emotionFailureShown) toast(`Analiza emocija nije dostupna: ${err.message}`);
+        if (!emotionFailureShown) toast(`Emotion analysis is unavailable: ${err.message}`);
         emotionFailureShown = true;
       }
     } finally {
@@ -455,7 +455,7 @@
   function startEmotionCapture() {
     if (speaker !== "patient" || state !== "recording" || !stream || emotionBusy) return;
     if (!window.MediaRecorder) {
-      $("micNote").textContent = "Pregledač ne podržava izdvajanje audio segmenata za emotion2vec. Transkripcija se nastavlja kao i do sada.";
+      $("micNote").textContent = "This browser does not support extracting audio segments for emotion2vec. Transcription continues as usual.";
       return;
     }
 
@@ -470,7 +470,7 @@
         : undefined;
       recorder = options ? new MediaRecorder(capturedStream, options) : new MediaRecorder(capturedStream);
     } catch {
-      if (!emotionFailureShown) toast("Pregledač ne može da pripremi audio segment za analizu emocija.");
+      if (!emotionFailureShown) toast("The browser cannot prepare an audio segment for emotion analysis.");
       emotionFailureShown = true;
       return;
     }
@@ -490,7 +490,7 @@
           const transcriptReady = submitRequested ? pendingTranscriptFlush : queue;
           emotionRequest = analyzeEmotionAudio(blob, capturedOffset, capturedSpeaker, transcriptReady);
         } else if (capturedSpeaker === "patient" && speaker === "patient" && captureGeneration === emotionCaptureGeneration && blob.size && !emotionFailureShown) {
-          toast("Analiza emocija još traje; ovaj kratki segment nije analiziran.");
+          toast("Emotion analysis is still running; this short segment was not analyzed.");
           emotionFailureShown = true;
         }
         resolve();
@@ -533,7 +533,7 @@
     try {
       await openMic();
     } catch (err) {
-      toast("Pristup mikrofonu nije dozvoljen ili mikrofon nije pronađen.");
+      toast("Microphone access was not allowed or no microphone was found.");
       return;
     }
     setState("recording");
@@ -559,11 +559,11 @@
 
   $("endBtn").addEventListener("click", () => {
     const { el, close } = openModal(`
-      <h2>Završiti sesiju?</h2>
-      <p class="subtitle">Snimanje će se zaustaviti, a transkript zaključati. Beleške i komentare možete i kasnije dopunjavati.</p>
+      <h2>End the session?</h2>
+      <p class="subtitle">Recording will stop and the transcript will be locked. You can still add notes and comments later.</p>
       <div class="modal-actions">
-        <button class="btn btn-outline" type="button" data-a="no">Nastavi sesiju</button>
-        <button class="btn btn-primary" type="button" data-a="yes">Završi sesiju</button>
+        <button class="btn btn-outline" type="button" data-a="no">Continue session</button>
+        <button class="btn btn-primary" type="button" data-a="yes">End session</button>
       </div>`);
     el.querySelector('[data-a="no"]').addEventListener("click", close);
     el.querySelector('[data-a="yes"]').addEventListener("click", () => { close(); finishSession(); });
@@ -584,20 +584,20 @@
       await api(`/api/therapist/sessions/${sessionId}/end`, { method: "POST" });
     } catch (err) {
       finishing = false;
-      toast(`Sesija nije završena: ${err.message}`);
+      toast(`The session was not ended: ${err.message}`);
       return;
     }
 
     const segments = nb.cells.filter(c => c.type === "transcript").length;
     const { el } = openModal(`
-      <h2>Sesija je završena</h2>
+      <h2>The session has ended</h2>
       <p class="subtitle" style="margin-bottom:16px">
-        ${escapeHtml(patient.firstName)} ${escapeHtml(patient.lastName)} · trajanje snimanja ${Fmt.clock(elapsed)} · ${segments} segmenata transkripta
+        ${escapeHtml(patient.firstName)} ${escapeHtml(patient.lastName)} · recording time ${Fmt.clock(elapsed)} · ${segments} transcript segments
       </p>
-      <p class="muted">Želite li da zatvorite sesiju ili da odmah dopunite beleške i komentare?</p>
+      <p class="muted">Would you like to close the session or add notes and comments now?</p>
       <div class="modal-actions">
-        <button class="btn btn-outline" type="button" data-a="close">Zatvori sesiju</button>
-        <button class="btn btn-primary" type="button" data-a="edit">Uredi beleške</button>
+        <button class="btn btn-outline" type="button" data-a="close">Close session</button>
+        <button class="btn btn-primary" type="button" data-a="edit">Edit notes</button>
       </div>`);
     el.querySelector('[data-a="close"]').addEventListener("click", () => location.href = `patient.html?id=${patient.id}`);
     el.querySelector('[data-a="edit"]').addEventListener("click", () => location.href = `notebook.html?kind=live&id=${sessionId}`);
@@ -607,5 +607,5 @@
     if (!finishing && (state === "recording" || emotionBusy || nb.hasChanges())) { e.preventDefault(); e.returnValue = ""; }
   });
 
-  setSaveState("Sve je sačuvano ✓");
+  setSaveState("All changes saved ✓");
 })();

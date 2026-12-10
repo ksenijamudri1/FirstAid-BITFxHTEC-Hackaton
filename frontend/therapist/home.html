@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MindCare za terapeute - Početna</title>
+  <title>MindCare for therapists - Home</title>
   <script src="js/device-guard.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
@@ -13,7 +13,7 @@
 <body>
   <!-- Početna: samo dva velika dugmeta (topbar sa navigacijom je na ostalim stranicama) -->
   <header class="ptopbar">
-    <span class="pbrand"><span class="mini-orb"></span>MindCare <small>za terapeute</small></span>
+    <span class="pbrand"><span class="mini-orb"></span>MindCare <small>for therapists</small></span>
     <div class="puser">
       <div class="who"><b id="whoName"></b><span id="whoCompany"></span></div>
       <button class="btn btn-outline btn-sm" type="button" id="logoutBtn"></button>
@@ -22,20 +22,20 @@
 
   <main class="page">
     <section class="home-hero">
-      <h1>Dobro došli, <span id="firstName"></span>!</h1>
-      <p class="page-sub">Šta želite da uradite?</p>
+      <h1>Welcome, <span id="firstName"></span>!</h1>
+      <p class="page-sub">What would you like to do?</p>
     </section>
 
     <section class="home-actions">
       <button class="home-action" type="button" data-href="search.html">
         <span class="ico" id="icoSearch"></span>
-        <b>Pretraga pacijenata</b>
-        <span>Pronađite pacijenta i otvorite njegov karton.</span>
+        <b>Search patients</b>
+        <span>Find a patient and open their chart.</span>
       </button>
       <button class="home-action" type="button" data-href="add-patient.html">
         <span class="ico" id="icoAdd"></span>
-        <b>Dodaj pacijenta</b>
-        <span>Unesite novog pacijenta u svoju evidenciju.</span>
+        <b>Add patient</b>
+        <span>Add a new patient to your records.</span>
       </button>
     </section>
   </main>
@@ -53,7 +53,7 @@
       document.getElementById("icoAdd").innerHTML = Icons.userPlus;
 
       const logout = document.getElementById("logoutBtn");
-      logout.innerHTML = `${Icons.logout} Odjavi se`;
+      logout.innerHTML = `${Icons.logout} Sign out`;
       logout.addEventListener("click", PortalAuth.logout);
 
       document.querySelectorAll(".home-action").forEach(b =>

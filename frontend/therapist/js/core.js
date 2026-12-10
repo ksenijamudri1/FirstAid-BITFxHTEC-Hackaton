@@ -57,18 +57,18 @@ async function api(path, { method = "GET", body, signal, keepalive = false } = {
     });
   } catch (e) {
     if (e.name === "AbortError") throw e;
-    throw new ApiError("Server nije dostupan. Da li je backend pokrenut?", 0);
+    throw new ApiError("The server is unavailable. Is the backend running?", 0);
   }
 
   if ((res.status === 401 || res.status === 403) && PortalAuth.token && !path.includes("/auth/")) {
     PortalAuth.clear();
     location.replace("index.html");
-    throw new ApiError("Prijava je istekla.", res.status);
+    throw new ApiError("Your sign-in has expired.", res.status);
   }
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(data?.detail || data?.title || `Greška (${res.status})`, res.status, data?.errors);
+  if (!res.ok) throw new ApiError(data?.detail || data?.title || `Error (${res.status})`, res.status, data?.errors);
   return data;
 }
 
@@ -95,14 +95,14 @@ function mountTopbar(active) {
   const bar = document.createElement("header");
   bar.className = "ptopbar";
   bar.innerHTML = `
-    <a class="pbrand" href="home.html"><span class="mini-orb"></span>MindCare <small>za terapeute</small></a>
+    <a class="pbrand" href="home.html"><span class="mini-orb"></span>MindCare <small>for therapists</small></a>
     <nav class="pnav">
-      <a href="search.html" class="${active === "search" ? "active" : ""}">${Icons.search} Pretraga pacijenata</a>
-      <a href="add-patient.html" class="${active === "add" ? "active" : ""}">${Icons.userPlus} Dodaj pacijenta</a>
+      <a href="search.html" class="${active === "search" ? "active" : ""}">${Icons.search} Search patients</a>
+      <a href="add-patient.html" class="${active === "add" ? "active" : ""}">${Icons.userPlus} Add patient</a>
     </nav>
     <div class="puser">
       <div class="who"><b></b><span></span></div>
-      <button class="btn btn-outline btn-sm" type="button" id="logoutBtn">${Icons.logout} Odjavi se</button>
+      <button class="btn btn-outline btn-sm" type="button" id="logoutBtn">${Icons.logout} Sign out</button>
     </div>`;
   bar.querySelector(".who b").textContent = user?.fullName || "";
   bar.querySelector(".who span").textContent = user?.companyName || user?.email || "";
@@ -126,8 +126,8 @@ function escapeHtml(s) {
 }
 
 const Fmt = {
-  date(d) { return d ? new Date(d).toLocaleDateString("sr-Latn-RS", { day: "2-digit", month: "2-digit", year: "numeric" }) : "-"; },
-  time(d) { return d ? new Date(d).toLocaleTimeString("sr-Latn-RS", { hour: "2-digit", minute: "2-digit" }) : "-"; },
+  date(d) { return d ? new Date(d).toLocaleDateString("en-US", { day: "2-digit", month: "2-digit", year: "numeric" }) : "-"; },
+  time(d) { return d ? new Date(d).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "-"; },
   dateTime(d) { return d ? `${Fmt.date(d)} ${Fmt.time(d)}` : "-"; },
   duration(min) {
     if (min == null) return "-";
@@ -154,9 +154,9 @@ const Fmt = {
 };
 
 const Labels = {
-  gender: { male: "Muški", female: "Ženski", other: "Drugo" },
-  kind: { live: "Uživo", ai: "AI chat" },
-  risk: { low: "Nizak rizik", medium: "Umeren rizik", high: "Visok rizik" },
+  gender: { male: "Male", female: "Female", other: "Other" },
+  kind: { live: "In person", ai: "AI chat" },
+  risk: { low: "Low risk", medium: "Moderate risk", high: "High risk" },
   template(code) { return code === "AI_CHECKIN" ? "AI check-in" : code; }
 };
 

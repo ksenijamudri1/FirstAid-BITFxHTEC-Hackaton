@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MindCare za terapeute - Pretraga pacijenata</title>
+  <title>MindCare for therapists - Search patients</title>
   <script src="js/device-guard.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
@@ -14,12 +14,12 @@
   <main class="page">
     <!-- Search bar pri vrhu, centriran -->
     <section class="search-head">
-      <h1 class="page-title">Pretraga pacijenata</h1>
+      <h1 class="page-title">Search patients</h1>
       <label class="search-box">
         <span id="searchIcon"></span>
         <input id="q" type="search" autocomplete="off" spellcheck="false"
-               placeholder="Počnite da kucate ime ili prezime pacijenta..." aria-label="Pretraga pacijenata po imenu i prezimenu">
-        <button class="clear hidden" type="button" id="clearBtn">Obriši</button>
+               placeholder="Start typing the patient's first or last name..." aria-label="Search patients by first and last name">
+        <button class="clear hidden" type="button" id="clearBtn">Clear</button>
       </label>
       <p class="muted" id="resultInfo">&nbsp;</p>
     </section>
@@ -28,12 +28,12 @@
       <table class="ptable">
         <thead>
           <tr>
-            <th>Pacijent</th>
+            <th>Patient</th>
             <th>Email</th>
-            <th>Datum rođenja</th>
-            <th>Pol</th>
-            <th>Sesije</th>
-            <th>Poslednja sesija</th>
+            <th>Date of birth</th>
+            <th>Gender</th>
+            <th>Sessions</th>
+            <th>Last session</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -41,7 +41,7 @@
       <div id="empty" class="empty hidden"></div>
     </section>
 
-    <nav class="pager" id="pager" aria-label="Stranice rezultata"></nav>
+    <nav class="pager" id="pager" aria-label="Result pages"></nav>
   </main>
 
   <script src="js/core.js"></script>

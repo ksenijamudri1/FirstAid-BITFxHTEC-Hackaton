@@ -14,7 +14,7 @@
 // =====================================================================
 
 class Notebook {
-  constructor(root, { hints = {}, onChange = () => {}, transcriptLabel = "Transkript sesije", emptyText = "" } = {}) {
+  constructor(root, { hints = {}, onChange = () => {}, transcriptLabel = "Session transcript", emptyText = "" } = {}) {
     this.root = root;
     this.hints = hints;
     this.onChange = onChange;
@@ -90,7 +90,7 @@ class Notebook {
     this.transcriptEl.innerHTML = "";
     this.dirtySections.clear(); this.updated.clear(); this.deleted.clear();
     const sections = cells.filter(c => c.type === "section");
-    if (sections.length) this.sectionsEl.appendChild(this.divider("Beleške terapeuta"));
+    if (sections.length) this.sectionsEl.appendChild(this.divider("Therapist notes"));
     this.appendCells(cells, { scroll: false });
   }
 
@@ -118,7 +118,7 @@ class Notebook {
       const add = document.createElement("button");
       add.type = "button";
       add.className = "add-comment";
-      add.textContent = "+ Dodaj komentar";
+      add.textContent = "+ Add comment";
       add.addEventListener("click", () => this.addComment(c.key));
       group.appendChild(add);
     }
@@ -155,7 +155,7 @@ class Notebook {
     box.appendChild(head);
 
     if (readOnly) {
-      head.insertAdjacentHTML("beforeend", `<span class="lock" title="Transkript i AI komentari se ne mogu menjati">${Icons.lock} samo za čitanje</span>`);
+      head.insertAdjacentHTML("beforeend", `<span class="lock" title="The transcript and AI comments cannot be edited">${Icons.lock} read only</span>`);
       const body = document.createElement("div");
       body.className = "nb-body";
       body.appendChild(document.createTextNode(c.content));
@@ -164,9 +164,9 @@ class Notebook {
       const ta = document.createElement("textarea");
       ta.value = c.content || "";
       ta.placeholder = c.type === "section"
-        ? (this.hints[c.sectionKey] || "Unesite beleške...")
-        : "Vaš komentar...";
-      ta.setAttribute("aria-label", c.type === "section" ? c.title : "Komentar terapeuta");
+        ? (this.hints[c.sectionKey] || "Enter notes...")
+        : "Your comment...";
+      ta.setAttribute("aria-label", c.type === "section" ? c.title : "Therapist comment");
       ta.addEventListener("input", () => { this.autoGrow(ta); this.edit(c, ta.value); });
       box.appendChild(ta);
       requestAnimationFrame(() => this.autoGrow(ta));
@@ -175,7 +175,7 @@ class Notebook {
         const del = document.createElement("button");
         del.type = "button";
         del.className = "del-btn";
-        del.title = "Obriši komentar";
+        del.title = "Delete comment";
         del.innerHTML = Icons.trash;
         del.addEventListener("click", () => this.removeComment(c, cell));
         head.appendChild(del);
@@ -200,10 +200,10 @@ class Notebook {
   headLabel(c) {
     switch (c.type) {
       case "section": return escapeHtml(c.title);
-      case "transcript": return (c.speaker === "therapist" ? "Terapeut" : "Pacijent") + (c.voice ? " · 🎙️ glas" : "");
-      case "bot": return "AI asistent (mobilna aplikacija)";
-      case "ai": return "AI analiza emocija";
-      default: return "Komentar terapeuta";
+      case "transcript": return (c.speaker === "therapist" ? "Therapist" : "Patient") + (c.voice ? " · 🎙️ voice" : "");
+      case "bot": return "AI assistant (mobile app)";
+      case "ai": return "AI emotion analysis";
+      default: return "Therapist comment";
     }
   }
 
@@ -240,11 +240,11 @@ class Notebook {
     if (!this.interimEl) {
       this.interimEl = this.cellEl({ key: "interim", type: "transcript", speaker, content: "" });
       this.interimEl.classList.add("interim");
-      this.interimEl.querySelector(".lock").textContent = "snima se...";
+      this.interimEl.querySelector(".lock").textContent = "recording...";
       this.transcriptEl.appendChild(this.interimEl);
     }
     this.interimEl.className = `nb-cell transcript ${speaker} readonly interim`;
-    this.interimEl.querySelector(".nb-head span").textContent = speaker === "therapist" ? "Terapeut" : "Pacijent";
+    this.interimEl.querySelector(".nb-head span").textContent = speaker === "therapist" ? "Therapist" : "Patient";
     this.interimEl.querySelector(".nb-body").textContent = text;
     this.updateEmpty();
     if (this.isNearBottom()) this.scrollToEnd();
@@ -267,7 +267,7 @@ class Notebook {
   }
 
   removeComment(c, el) {
-    if (c.content.trim() && !confirm("Obrisati ovaj komentar?")) return;
+    if (c.content.trim() && !confirm("Delete this comment?")) return;
     el.remove();
     this.cells = this.cells.filter(x => x !== c);
     if (c.id != null) { this.deleted.add(c.id); this.updated.delete(c.id); }

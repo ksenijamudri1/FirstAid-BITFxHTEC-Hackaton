@@ -72,7 +72,7 @@ public static class SessionEndpoints
         var uid = http.User.UserId();
         var content = req.Content?.Trim() ?? "";
         if (content.Length == 0) return Results.ValidationProblem(new Dictionary<string, string[]>
-            { ["content"] = new[] { "Poruka ne može biti prazna." } });
+            { ["content"] = new[] { "The message cannot be empty." } });
         if (content.Length > 4000) content = content[..4000];
         var inputType = req.InputType == "voice" ? "voice" : "text";
 
@@ -89,7 +89,7 @@ public static class SessionEndpoints
             """, new { id, content, inputType });
 
         // Naslov sesije = početak prve poruke korisnika (kao u Claude-u)
-        if (session.Title == "Nova sesija")
+        if (session.Title is "New session" or "Nova sesija")
         {
             var title = content.Length > 60 ? content[..57].TrimEnd() + "..." : content;
             await conn.ExecuteAsync("UPDATE chat_sessions SET title = @title WHERE id = @id", new { title, id });
@@ -139,7 +139,7 @@ public static class SessionEndpoints
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "AI analiza nije uspela za sesiju {SessionId}", id);
+            logger.LogError(ex, "AI analysis failed for session {SessionId}", id);
         }
 
         return Results.Ok(new SendMessageResponse(MessageDto.From(userMsg), MessageDto.From(botMsg)));

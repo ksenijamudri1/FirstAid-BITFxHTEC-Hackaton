@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MindCare za terapeute - Sesija u toku</title>
+  <title>MindCare for therapists - Session in progress</title>
   <script src="js/device-guard.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap">
@@ -15,7 +15,7 @@
     <!-- LEVO: notebook (šablon beleški + transkript + AI komentari + komentari terapeuta) -->
     <section class="live-notebook">
       <div style="max-width:980px;margin:0 auto 6px;display:flex;align-items:center;gap:12px;padding-left:64px">
-        <h1 class="page-title" style="margin:0;font-size:1.3rem;flex:1" id="topic">Sesija</h1>
+        <h1 class="page-title" style="margin:0;font-size:1.3rem;flex:1" id="topic">Session</h1>
         <span class="save-state" id="saveState"></span>
       </div>
       <div id="notebook"></div>
@@ -25,46 +25,46 @@
     <aside class="live-panel">
       <div class="session-meta" id="meta"></div>
 
-      <div class="rec-status" id="recStatus"><span class="rec-dot"></span><span id="recText">Čeka mikrofon</span></div>
+      <div class="rec-status" id="recStatus"><span class="rec-dot"></span><span id="recText">Waiting for microphone</span></div>
       <div class="timer" id="timer">00:00</div>
       <div class="dots-divider"></div>
 
       <div>
         <div class="panel-row">
-          <span>Podsetnik za kraj sesije</span>
+          <span>End-of-session reminder</span>
           <label class="switch"><input type="checkbox" id="reminderOn" checked><span></span></label>
         </div>
         <div class="panel-row" style="margin-top:10px">
-          <label><input type="checkbox" id="soundOn" checked> Zvučni podsetnik posle</label>
+          <label><input type="checkbox" id="soundOn" checked> Sound reminder after</label>
           <span><input class="mini-num" type="number" id="soundMin" min="1" max="240"> min</span>
         </div>
         <div class="panel-row" style="margin-top:8px">
-          <label><input type="checkbox" id="autoEndOn"> Završi sesiju posle</label>
+          <label><input type="checkbox" id="autoEndOn"> End session after</label>
           <span><input class="mini-num" type="number" id="autoEndMin" min="1" max="240" disabled> min</span>
         </div>
       </div>
 
       <div>
-        <h3 style="margin-bottom:8px">Mikrofon</h3>
-        <select class="panel-select" id="micSelect" aria-label="Izbor mikrofona">
-          <option value="">Podrazumevani mikrofon</option>
+        <h3 style="margin-bottom:8px">Microphone</h3>
+        <select class="panel-select" id="micSelect" aria-label="Microphone selection">
+          <option value="">Default microphone</option>
         </select>
-        <div class="level" title="Nivo zvuka sa izabranog mikrofona"><i id="levelBar"></i></div>
-        <div class="panel-note" id="micNote">Kratki segmenti pacijentovog zvuka šalju se podešenom emotion2vec servisu kao sugestija terapeutu; audio snimci se ne čuvaju u aplikaciji. Kada je izabran terapeut, zvuk se samo transkribuje i ne šalje emotion2vec modelu.</div>
+        <div class="level" title="Sound level from the selected microphone"><i id="levelBar"></i></div>
+        <div class="panel-note" id="micNote">Short segments of the patient's audio are sent to the configured emotion2vec service as a suggestion for the therapist; audio recordings are not stored in the app. When the therapist is selected, audio is only transcribed and not sent to the emotion2vec model.</div>
       </div>
 
       <div>
-        <h3 style="margin-bottom:8px">Ko govori</h3>
+        <h3 style="margin-bottom:8px">Who is speaking</h3>
         <div class="speaker-toggle" id="speaker">
-          <button type="button" class="active" data-value="patient">Pacijent</button>
-          <button type="button" data-value="therapist">Terapeut</button>
+          <button type="button" class="active" data-value="patient">Patient</button>
+          <button type="button" data-value="therapist">Therapist</button>
         </div>
-        <button class="btn btn-outline btn-sm" type="button" id="analyzeSegmentBtn" style="margin-top:8px" hidden disabled>Pošalji trenutni segment na analizu</button>
+        <button class="btn btn-outline btn-sm" type="button" id="analyzeSegmentBtn" style="margin-top:8px" hidden disabled>Send current segment for analysis</button>
       </div>
 
-      <button class="rec-btn" type="button" id="recBtn"><span class="dot"></span><span id="recBtnText">Započni snimanje</span></button>
+      <button class="rec-btn" type="button" id="recBtn"><span class="dot"></span><span id="recBtnText">Start recording</span></button>
 
-      <button class="btn end-btn" type="button" id="endBtn">Završi sesiju</button>
+      <button class="btn end-btn" type="button" id="endBtn">End session</button>
     </aside>
   </main>
 

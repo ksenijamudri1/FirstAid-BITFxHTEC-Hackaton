@@ -3,10 +3,11 @@ using System.Text;
 namespace MindCare.Api.Ai;
 
 /// <summary>
-/// PLACEHOLDER - NIJE pravi AI model.
-/// Koristi jednostavna pravila (ključne reči) da bi aplikacija radila od početka do kraja:
-/// odgovara korisniku, nudi brze savete (Quick Tips) i upisuje "zaključke" za psihoterapeuta.
-/// Zameniti pravom implementacijom <see cref="IAiChatService"/>.
+/// PLACEHOLDER - NOT a real AI model.
+/// Uses simple keyword rules so the app works end to end:
+/// it replies to the user, offers Quick Tips and records "insights" for the psychotherapist.
+/// Replace with a real implementation of <see cref="IAiChatService"/>.
+/// All generated text is in English.
 /// </summary>
 public class PlaceholderAiChatService : IAiChatService
 {
@@ -18,86 +19,86 @@ public class PlaceholderAiChatService : IAiChatService
     public string ModelName { get; }
 
     // ------------------------------------------------------------------
-    // Brzi saveti (po uzoru na "Quick Tips" - isključivo tekstualno)
+    // Quick Tips (text only)
     // ------------------------------------------------------------------
     private static class Tips
     {
         public const string Breath =
-            "🌬️ Udahni duboko: udah kroz nos 4 sekunde, zadrži dah 4 sekunde, izdah kroz usta 6 sekundi. Ponovi 5 puta.";
+            "🌬️ Take a deep breath: breathe in through your nose for 4 seconds, hold for 4 seconds, breathe out through your mouth for 6 seconds. Repeat 5 times.";
         public const string ShiftThinking =
-            "💡 Promeni tok misli: \"Ne mogu da predvidim budućnost, pa nema smisla da nagađam.\" Pokušaj da misao zameniš onom koja je blaža prema tebi.";
+            "💡 Shift your thinking: \"I can't predict the future, so there's no point in guessing.\" Try replacing the thought with one that is kinder to yourself.";
         public const string Ground =
-            "🌿 Uzemlji se (5-4-3-2-1): imenuj 5 stvari koje vidiš, 4 koje možeš da dodirneš, 3 koje čuješ, 2 koje mirišeš i 1 koju možeš da okusiš.";
+            "🌿 Ground yourself (5-4-3-2-1): name 5 things you can see, 4 you can touch, 3 you can hear, 2 you can smell and 1 you can taste.";
         public const string Count =
-            "🔢 Polako broj unazad od 100 do 0. Za izazov, oduzimaj po 7.";
+            "🔢 Slowly count backwards from 100 to 0. For a challenge, subtract 7 each time.";
         public const string Walk =
-            "🚶 Mali korak: izađi u šetnju od 10 minuta i obrati pažnju na okolinu.";
+            "🚶 Small step: go for a 10-minute walk and pay attention to your surroundings.";
         public const string Bite =
-            "🍎 Mali korak: popij čašu vode i pojedi nešto lagano - telo i um su povezani.";
+            "🍎 Small step: drink a glass of water and have something light to eat - body and mind are connected.";
         public const string Unwind =
-            "☕ Opusti se: skuvaj čaj, isključi obaveštenja na 15 minuta i samo budi tu.";
+            "☕ Unwind: make a cup of tea, turn off notifications for 15 minutes and just be present.";
         public const string ReachOut =
-            "🤝 Javi se nekome kome veruješ - prijatelju ili članu porodice. Ne moraš sve sam/a.";
+            "🤝 Reach out to someone you trust - a friend or a family member. You don't have to do everything alone.";
         public const string Sleep =
-            "🌙 Pred spavanje: sat vremena bez ekrana, prigušeno svetlo i nekoliko sporih udisaja.";
+            "🌙 Before bed: an hour without screens, dim lighting and a few slow breaths.";
         public const string Gratitude =
-            "✨ Zapiši tri stvari koje su danas bile dobre, ma koliko male bile.";
+            "✨ Write down three things that went well today, no matter how small.";
         public const string GetHelp =
-            "🆘 Ako si u krizi: idi u najbližu bolnicu ili hitnu službu (194), odmah se javi bliskoj osobi i pozovi lokalnu kriznu liniju. Dugme \"Pomoć\" u donjem desnom uglu ima više informacija.";
+            "🆘 If you are in crisis: go to the nearest hospital or call emergency services (911), contact someone close to you right away, and call or text your local crisis line (988 in the US). The \"Help\" button in the bottom right corner has more information.";
     }
 
     // ------------------------------------------------------------------
-    // Rečnik ključnih reči (bez dijakritika, mala slova)
+    // Keyword dictionary (lowercase, matched as substrings)
     // ------------------------------------------------------------------
     private record Category(string Key, string Label, int Mood, string[] Words, string[] Tips, string[] Replies);
 
     private static readonly string[] CrisisWords =
     {
-        "samoubist", "ubijem se", "ubiti se", "ne zelim da zivim", "nema smisla ziveti", "nauditi sebi",
-        "povredim sebe", "secem se", "kraj svemu", "suicid", "kill myself", "end my life"
+        "suicid", "kill myself", "end my life", "want to die", "don't want to live", "dont want to live",
+        "no reason to live", "hurt myself", "harm myself", "self-harm", "self harm", "cut myself", "end it all"
     };
 
     private static readonly Category[] Categories =
     {
-        new("anxiety", "anksiozno", 4,
-            new[] { "anksio", "nervoz", "strah", "plasim", "brin", "panik", "stres", "napet", "uznemir", "nemir", "anxious", "worried" },
+        new("anxiety", "anxious", 4,
+            new[] { "anxi", "nervous", "afraid", "scared", "fear", "worr", "panic", "stress", "tense", "uneasy", "restless", "overwhelm" },
             new[] { Tips.Breath, Tips.Ground, Tips.ShiftThinking },
             new[]
             {
-                "Zvuči kao da te nešto baš pritiska i da ti misli ne daju mira. To je naporno, i dobro je što o tome pričaš.",
-                "Razumem - kada nas uhvati briga, sve izgleda veće nego što jeste. Hajde da prvo malo smirimo telo."
+                "It sounds like something is really weighing on you and your thoughts won't give you any peace. That's exhausting, and it's good that you're talking about it.",
+                "I understand - when worry takes hold, everything seems bigger than it is. Let's start by calming your body a little."
             }),
-        new("sadness", "tužno", 3,
-            new[] { "tuz", "plac", "usamlj", "sam sam", "sama sam", "prazn", "depres", "bezvolj", "beznad", "lose", "nisam dobro", "nije dobro", "lonely" },
+        new("sadness", "sad", 3,
+            new[] { "sad", "cry", "crying", "lonely", "alone", "empty", "depress", "unmotivated", "hopeless", "feel down", "feeling down", "not okay", "not ok", "not good", "miserable" },
             new[] { Tips.ReachOut, Tips.Walk, Tips.Gratitude },
             new[]
             {
-                "Žao mi je što se tako osećaš. Tvoja osećanja su važna i u redu je biti tužan/tužna.",
-                "Hvala ti što deliš ovo sa mnom. Ponekad samo izgovaranje onoga što osećamo malo olakša teret."
+                "I'm sorry you're feeling this way. Your feelings matter, and it's okay to be sad.",
+                "Thank you for sharing this with me. Sometimes just putting what we feel into words makes the burden a little lighter."
             }),
-        new("anger", "ljutito", 4,
-            new[] { "ljut", "besan", "besn", "iznervir", "mrzim", "frustr", "angry" },
+        new("anger", "angry", 4,
+            new[] { "angry", "anger", "mad at", "so mad", "i'm mad", "furious", "annoyed", "irritat", "hate", "frustrat", "pissed" },
             new[] { Tips.Breath, Tips.Walk, Tips.Count },
             new[]
             {
-                "Ljutnja je normalna reakcija kada nešto nije u redu. Hajde da je prvo malo spustimo, pa da vidimo šta je ispod nje.",
-                "Razumem da si iznerviran/a. Važno je da tu energiju ne zadržiš u sebi."
+                "Anger is a normal reaction when something isn't right. Let's bring it down a little first, and then see what's underneath it.",
+                "I understand that you're upset. It's important not to keep that energy bottled up inside."
             }),
-        new("tired", "iscrpljeno", 4,
-            new[] { "umor", "iscrp", "nesanic", "ne mogu da spavam", "ne spavam", "bez energij", "tired", "exhausted" },
+        new("tired", "exhausted", 4,
+            new[] { "tired", "exhaust", "insomnia", "can't sleep", "cant sleep", "not sleeping", "no energy", "drained", "worn out", "burned out", "burnt out" },
             new[] { Tips.Sleep, Tips.Unwind, Tips.Bite },
             new[]
             {
-                "Zvuči kao da si potrošen/a. Umor utiče i na raspoloženje, pa je važno da budeš blag/a prema sebi.",
-                "Kada smo iscrpljeni, sve deluje teže. Hajde da vidimo kako da ti malo vratiš energiju."
+                "It sounds like you're worn out. Tiredness affects your mood too, so it's important to be gentle with yourself.",
+                "When we're exhausted, everything feels harder. Let's look at how you can get some of your energy back."
             }),
-        new("positive", "pozitivno", 8,
-            new[] { "dobro", "srecn", "odlicn", "super", "mirn", "zadovolj", "opust", "bolje", "lepo", "good", "happy", "great" },
+        new("positive", "positive", 8,
+            new[] { "good", "happy", "great", "excellent", "awesome", "calm", "content", "relaxed", "better", "nice", "fine", "wonderful" },
             new[] { Tips.Gratitude, Tips.Walk },
             new[]
             {
-                "Drago mi je da to čujem! 😊 Šta je doprinelo tome da se osećaš ovako?",
-                "To je odlično! Vredi zastati i primetiti dobre trenutke."
+                "I'm glad to hear that! 😊 What helped you feel this way?",
+                "That's great! It's worth pausing to notice the good moments."
             }),
     };
 
@@ -109,9 +110,9 @@ public class PlaceholderAiChatService : IAiChatService
     public Task<string> GetGreetingAsync(string userFirstName, CancellationToken ct = default)
     {
         var greeting =
-            $"Zdravo {userFirstName}! 👋 Drago mi je što si tu. Kako se osećaš danas? " +
-            "Da li postoji nešto što te muči ili o čemu bi želeo/la da pričamo? " +
-            "Možeš da mi pišeš ili da pričaš preko mikrofona.";
+            $"Hi {userFirstName}! 👋 I'm glad you're here. How are you feeling today? " +
+            "Is there anything bothering you or anything you'd like to talk about? " +
+            "You can type to me or talk using the microphone.";
         return Task.FromResult(greeting);
     }
 
@@ -123,8 +124,8 @@ public class PlaceholderAiChatService : IAiChatService
         if (ContainsAny(text, CrisisWords))
         {
             return Task.FromResult(
-                "Veoma mi je žao što prolaziš kroz ovo i drago mi je što si mi rekao/la. Tvoja bezbednost je sada najvažnija.\n\n" +
-                Tips.GetHelp + "\n\nDa li je neko sada sa tobom ili u blizini?");
+                "I'm so sorry you're going through this, and I'm glad you told me. Your safety is the most important thing right now.\n\n" +
+                Tips.GetHelp + "\n\nIs someone with you or nearby right now?");
         }
 
         var matched = Match(text);
@@ -134,11 +135,11 @@ public class PlaceholderAiChatService : IAiChatService
         {
             sb.Append(Pick(new[]
             {
-                "Hvala ti što deliš. Možeš li mi reći malo više o tome kako se to odražava na tebe?",
-                "Razumem. Kako se zbog toga osećaš - više napeto, tužno, ili nešto treće?",
-                "Slušam te. Šta ti je u ovom trenutku najteže?"
+                "Thank you for sharing. Can you tell me a bit more about how this is affecting you?",
+                "I understand. How does that make you feel - more tense, sad, or something else?",
+                "I'm listening. What's the hardest part for you right now?"
             }));
-            sb.Append("\n\nAko ti prija, evo jedne male vežbe:\n").Append(Tips.Breath);
+            sb.Append("\n\nIf you'd like, here's a small exercise:\n").Append(Tips.Breath);
             AppendContinuityQuestion(sb, context);
             return Task.FromResult(sb.ToString());
         }
@@ -148,16 +149,16 @@ public class PlaceholderAiChatService : IAiChatService
 
         var tips = matched.SelectMany(c => c.Tips).Distinct().Take(2).ToList();
         if (main.Key != "positive")
-            sb.Append("\n\nEvo nekoliko stvari koje mogu da pomognu odmah:\n");
+            sb.Append("\n\nHere are a few things that can help right away:\n");
         else
-            sb.Append("\n\nAko želiš da zadržiš ovaj osećaj:\n");
+            sb.Append("\n\nIf you'd like to hold on to this feeling:\n");
         sb.Append(string.Join("\n", tips));
 
         sb.Append("\n\n").Append(Pick(new[]
         {
-            "Kako ti ovo zvuči?",
-            "Da li želiš da pričamo još o tome šta se desilo?",
-            "Javi mi kako se osećaš nakon toga."
+            "How does that sound to you?",
+            "Would you like to talk more about what happened?",
+            "Let me know how you feel afterwards."
         }));
         AppendContinuityQuestion(sb, context);
 
@@ -172,9 +173,9 @@ public class PlaceholderAiChatService : IAiChatService
         if (ContainsAny(text, CrisisWords))
         {
             return Task.FromResult(new AiMessageAnalysis(
-                "krizno", 1, new[] { "očaj", "beznađe" }, "high",
-                "[PLACEHOLDER] Poruka sadrži izraze koji mogu ukazivati na rizik od samopovređivanja. " +
-                "Preporučuje se hitan kontakt sa klijentom.",
+                "crisis", 1, new[] { "despair", "hopelessness" }, "high",
+                "[PLACEHOLDER] The message contains expressions that may indicate a risk of self-harm. " +
+                "Urgent contact with the client is recommended.",
                 new[] { Tips.GetHelp }));
         }
 
@@ -182,8 +183,8 @@ public class PlaceholderAiChatService : IAiChatService
         if (matched.Count == 0)
         {
             return Task.FromResult(new AiMessageAnalysis(
-                "neutralno", 5, Array.Empty<string>(), "low",
-                "[PLACEHOLDER] Nisu prepoznate izražene emocije u poruci. Klijent opisuje situaciju bez jasnih emotivnih markera.",
+                "neutral", 5, Array.Empty<string>(), "low",
+                "[PLACEHOLDER] No pronounced emotions were detected in the message. The client describes the situation without clear emotional markers.",
                 new[] { Tips.Breath }));
         }
 
@@ -194,11 +195,11 @@ public class PlaceholderAiChatService : IAiChatService
         var emotions = matched.Select(c => c.Label).ToArray();
 
         var observation =
-            $"[PLACEHOLDER] Klijent deluje {main.Label} (procena raspoloženja {score}/10). " +
-            $"Prepoznate emocije: {string.Join(", ", emotions)}. " +
+            $"[PLACEHOLDER] The client appears {main.Label} (mood estimate {score}/10). " +
+            $"Detected emotions: {string.Join(", ", emotions)}. " +
             (risk == "medium"
-                ? "Više negativnih signala u istoj poruci - pratiti razvoj u narednim sesijama."
-                : "Nema znakova akutnog rizika.");
+                ? "Several negative signals in the same message - monitor how this develops in upcoming sessions."
+                : "No signs of acute risk.");
 
         return Task.FromResult(new AiMessageAnalysis(
             main.Label, score, emotions, risk, observation,
@@ -209,7 +210,7 @@ public class PlaceholderAiChatService : IAiChatService
         IReadOnlyList<AiMessageAnalysis> analyses, CancellationToken ct = default)
     {
         if (analyses.Count == 0)
-            return Task.FromResult(new AiSessionSummary("[PLACEHOLDER] Još nema dovoljno podataka.", 5, "low"));
+            return Task.FromResult(new AiSessionSummary("[PLACEHOLDER] Not enough data yet.", 5, "low"));
 
         var avg = (int)Math.Round(analyses.Average(a => a.MoodScore));
         var risk = analyses.Any(a => a.RiskLevel == "high") ? "high"
@@ -220,20 +221,20 @@ public class PlaceholderAiChatService : IAiChatService
 
         var first = analyses[0].MoodScore;
         var last = analyses[^1].MoodScore;
-        var trend = last > first ? "raspoloženje se tokom sesije popravilo"
-                  : last < first ? "raspoloženje se tokom sesije pogoršalo"
-                  : "raspoloženje je bilo stabilno tokom sesije";
+        var trend = last > first ? "mood improved during the session"
+                  : last < first ? "mood worsened during the session"
+                  : "mood was stable during the session";
 
         var summary =
-            $"[PLACEHOLDER] {analyses.Count} poruka analizirano. Prosečno raspoloženje {avg}/10; {trend}. " +
-            (dominant.Count > 0 ? $"Dominantne emocije: {string.Join(", ", dominant)}. " : "") +
-            (risk == "high" ? "UPOZORENJE: detektovani signali visokog rizika." : "");
+            $"[PLACEHOLDER] {analyses.Count} {(analyses.Count == 1 ? "message" : "messages")} analyzed. Average mood {avg}/10; {trend}. " +
+            (dominant.Count > 0 ? $"Dominant emotions: {string.Join(", ", dominant)}. " : "") +
+            (risk == "high" ? "WARNING: high-risk signals detected." : "");
 
         return Task.FromResult(new AiSessionSummary(summary.Trim(), avg, risk));
     }
 
     // ------------------------------------------------------------------
-    // Pomoćne metode
+    // Helpers
     // ------------------------------------------------------------------
     private static string LastUserMessage(AiChatContext ctx) =>
         ctx.History.LastOrDefault(m => m.Role == "user")?.Content ?? "";
@@ -255,21 +256,24 @@ public class PlaceholderAiChatService : IAiChatService
             .Select(category => category.Key)
             .ToHashSet(StringComparer.Ordinal);
 
-        reply.Append("\n\nDa povežemo sa ranijim AI razgovorima: ");
+        reply.Append("\n\nTo connect this with our earlier AI conversations: ");
         if (previousTheme is null)
         {
-            reply.Append("da li se nešto o čemu smo ranije pričali nadovezuje na ovo što se dešava sada?");
+            reply.Append("does anything we talked about before relate to what's happening now?");
             return;
         }
 
         reply.Append(currentThemes.Contains(previousTheme.Key)
-            ? $"ranije si pominjao/la da se osećaš {previousTheme.Label}. Da li je ovo povezano s tim ili se sada nešto promenilo?"
-            : $"ranije smo razgovarali o tome da se osećaš {previousTheme.Label}. Da li vidiš neku vezu između toga i ovoga što se dešava sada?");
+            ? $"you mentioned before that you were feeling {previousTheme.Label}. Is this connected to that, or has something changed?"
+            : $"we talked before about you feeling {previousTheme.Label}. Do you see any connection between that and what's happening now?");
     }
 
-    // Negacije koje poništavaju "pozitivne" reči (npr. "nisam dobro", "nemirno")
+    // Negations that cancel out "positive" words (e.g. "not good", "not happy")
     private static readonly string[] Negations =
-        { "nisam dobro", "nije dobro", "ne bas", "nije mi dobro", "nisam srecn", "nemir", "ne osecam se dobro", "nije lepo" };
+    {
+        "not good", "not great", "not happy", "not okay", "not ok", "not fine", "not well", "not feeling well",
+        "don't feel good", "dont feel good", "not calm", "unhappy", "no good"
+    };
 
     private static List<Category> Match(string normalized)
     {
@@ -287,20 +291,7 @@ public class PlaceholderAiChatService : IAiChatService
 
     private static string Pick(string[] options) => options[Rng.Next(options.Length)];
 
-    private static string Normalize(string s)
-    {
-        var sb = new StringBuilder(s.Length);
-        foreach (var ch in s.ToLowerInvariant())
-        {
-            sb.Append(ch switch
-            {
-                'č' or 'ć' => "c",
-                'š' => "s",
-                'ž' => "z",
-                'đ' => "dj",
-                _ => ch.ToString()
-            });
-        }
-        return sb.ToString();
-    }
+    // Lowercase and normalize typographic apostrophes so "can’t" matches "can't".
+    private static string Normalize(string s) =>
+        s.ToLowerInvariant().Replace('’', '\'').Replace('‘', '\'');
 }

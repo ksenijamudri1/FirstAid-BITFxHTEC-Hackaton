@@ -78,7 +78,7 @@ try
 catch (Exception ex)
 {
     app.Logger.LogCritical(ex,
-        "Neuspešno povezivanje sa PostgreSQL bazom. Proverite ConnectionStrings:Default u appsettings.json.");
+        "Failed to connect to the PostgreSQL database. Check ConnectionStrings:Default in appsettings.json.");
     throw;
 }
 
@@ -117,11 +117,11 @@ if (Directory.Exists(frontendPath))
         // Pregledač uvek proverava da li postoji nova verzija (ETag) - izmene se vide odmah
         OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
     });
-    app.Logger.LogInformation("Frontend se servira iz {Path}", frontendPath);
+    app.Logger.LogInformation("Serving frontend from {Path}", frontendPath);
 }
 else
 {
-    app.Logger.LogWarning("Frontend folder nije pronađen: {Path}", frontendPath);
+    app.Logger.LogWarning("Frontend folder not found: {Path}", frontendPath);
 }
 
 app.UseAuthentication();
@@ -150,9 +150,9 @@ internal sealed class BadRequestExceptionHandler : Microsoft.AspNetCore.Diagnost
         http.Response.StatusCode = bad.StatusCode;
         await http.Response.WriteAsJsonAsync(new
         {
-            title = "Neispravan zahtev.",
+            title = "Invalid request.",
             status = bad.StatusCode,
-            detail = "Podaci u zahtevu nisu ispravni."
+            detail = "The request data is invalid."
         }, ct);
         return true;
     }

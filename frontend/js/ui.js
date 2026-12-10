@@ -21,8 +21,8 @@ function mountHelpButton() {
   const btn = document.createElement("button");
   btn.className = "help-fab";
   btn.type = "button";
-  btn.setAttribute("aria-label", "Pomoć u krizi");
-  btn.innerHTML = `${Icons.lifebuoy}<span>Pomoć</span>`;
+  btn.setAttribute("aria-label", "Crisis help");
+  btn.innerHTML = `${Icons.lifebuoy}<span>Help</span>`;
   btn.addEventListener("click", () => { location.href = "help.html"; });
   document.body.appendChild(btn);
 }
@@ -40,8 +40,8 @@ function escapeHtml(s) {
 }
 
 const Fmt = {
-  time(d) { return new Date(d).toLocaleTimeString("sr-Latn-RS", { hour: "2-digit", minute: "2-digit" }); },
-  date(d) { return new Date(d).toLocaleDateString("sr-Latn-RS", { day: "numeric", month: "long", year: "numeric" }); },
+  time(d) { return new Date(d).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }); },
+  date(d) { return new Date(d).toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }); },
   dateTime(d) { return `${Fmt.date(d)}, ${Fmt.time(d)}`; },
   /** "Danas", "Juče", "Ovog meseca"... za grupisanje kao u Claude-u */
   bucket(d) {
@@ -49,26 +49,26 @@ const Fmt = {
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const day = new Date(date); day.setHours(0, 0, 0, 0);
     const diff = Math.round((today - day) / 86400000);
-    if (diff <= 0) return "Danas";
-    if (diff === 1) return "Juče";
-    if (diff < 7) return "Prethodnih 7 dana";
-    if (diff < 30) return "Prethodnih 30 dana";
-    return date.toLocaleDateString("sr-Latn-RS", { month: "long", year: "numeric" });
+    if (diff <= 0) return "Today";
+    if (diff === 1) return "Yesterday";
+    if (diff < 7) return "Previous 7 days";
+    if (diff < 30) return "Previous 30 days";
+    return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   },
   firstName(full) { return (full || "").trim().split(/\s+/)[0] || ""; }
 };
 
 const Risk = {
-  label: { low: "Nizak rizik", medium: "Umeren rizik", high: "Visok rizik" },
+  label: { low: "Low risk", medium: "Moderate risk", high: "High risk" },
   badge(level) {
-    if (!level) return `<span class="badge none">Bez analize</span>`;
+    if (!level) return `<span class="badge none">No analysis</span>`;
     return `<span class="badge ${level}">${Risk.label[level] || level}</span>`;
   }
 };
 
 function moodMeter(score) {
   if (score == null) return "";
-  let html = `<span class="mood-meter" title="Raspoloženje ${score}/10">`;
+  let html = `<span class="mood-meter" title="Mood ${score}/10">`;
   for (let i = 1; i <= 10; i++) html += `<i class="${i <= score ? "on" : ""}"></i>`;
   return html + `</span>`;
 }

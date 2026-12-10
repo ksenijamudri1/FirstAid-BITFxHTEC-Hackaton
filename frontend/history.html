@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f4fe">
-  <title>MindCare - Check-in sesije</title>
+  <title>MindCare - Check-in sessions</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/styles.css">
@@ -12,14 +12,14 @@
 <body data-page="history">
   <main class="app">
     <header class="topbar">
-      <button class="icon-btn" id="backBtn" aria-label="Nazad"></button>
-      <h1>Check-in sesije</h1>
+      <button class="icon-btn" id="backBtn" aria-label="Back"></button>
+      <h1>Check-in sessions</h1>
       <span></span>
     </header>
 
     <section class="content">
-      <p class="subtitle" style="margin: 0 4px 6px;">Tvoji prethodni razgovori. Dodirni sesiju da je otvoriš.</p>
-      <div id="sessions"><p class="muted" style="padding: 20px 4px;">Učitavanje...</p></div>
+      <p class="subtitle" style="margin: 0 4px 6px;">Your previous conversations. Tap a session to open it.</p>
+      <div id="sessions"><p class="muted" style="padding: 20px 4px;">Loading...</p></div>
     </section>
   </main>
 
@@ -40,8 +40,8 @@
           box.innerHTML = `
             <div class="empty">
               <span class="emoji">🌱</span>
-              Još nemaš nijednu sesiju.<br>Započni prvu sa početne strane.
-              <div style="margin-top:18px;"><a class="btn btn-primary" href="home.html">Započni sesiju</a></div>
+              You don't have any sessions yet.<br>Start your first one from the home screen.
+              <div style="margin-top:18px;"><a class="btn btn-primary" href="home.html">Start session</a></div>
             </div>`;
           return;
         }
@@ -73,7 +73,7 @@
               <span class="icon ${tints[i++ % tints.length]}">💬</span>
               <span class="body">
                 <div class="name"></div>
-                <div class="meta">${Fmt.dateTime(s.lastMessageAt)} · ${s.messageCount} poruka</div>
+                <div class="meta">${Fmt.dateTime(s.lastMessageAt)} · ${s.messageCount} ${s.messageCount === 1 ? "message" : "messages"}</div>
               </span>
               <span class="chev">${Icons.chevron}</span>`;
             btn.querySelector(".name").textContent = s.title;

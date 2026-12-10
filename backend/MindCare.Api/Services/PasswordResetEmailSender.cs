@@ -22,11 +22,11 @@ public sealed class PasswordResetEmailSender(IConfiguration config)
 
         using var message = new MailMessage(from, recipient)
         {
-            Subject = "MindCare - promena lozinke",
+            Subject = "MindCare - password reset",
             IsBodyHtml = false,
-            Body = $"Primili smo zahtev za promenu lozinke za vaš MindCare nalog.\n\n" +
-                   $"Otvorite ovaj link da postavite novu lozinku (važi 30 minuta):\n{resetUrl}\n\n" +
-                   "Ako niste tražili promenu lozinke, zanemarite ovu poruku. Vaša trenutna lozinka nije poslata emailom."
+            Body = $"We received a request to reset the password for your MindCare account.\n\n" +
+                   $"Open this link to set a new password (valid for 30 minutes):\n{resetUrl}\n\n" +
+                   "If you did not request a password reset, please ignore this message. Your current password has not been sent by email."
         };
 
         using var client = new SmtpClient(host, port)

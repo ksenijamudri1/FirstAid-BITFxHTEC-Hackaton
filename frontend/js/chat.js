@@ -45,7 +45,7 @@
     if (m.inputType === "voice") {
       const tag = document.createElement("div");
       tag.className = "voice-tag";
-      tag.textContent = "🎙️ glasovna poruka";
+      tag.textContent = "🎙️ voice message";
       bubble.appendChild(tag);
     }
     bubble.appendChild(document.createTextNode(m.content));
@@ -78,7 +78,7 @@
     const detail = await api(`/api/sessions/${sessionId}`);
     detail.messages.forEach(addMessage);
   } catch (err) {
-    toast(err.status === 404 ? "Sesija nije pronađena." : err.message);
+    toast(err.status === 404 ? "Session not found." : err.message);
     setTimeout(() => location.replace("home.html"), 1500);
     return;
   }
@@ -147,7 +147,7 @@
 
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-    recognition.lang = "sr-RS";
+    recognition.lang = "en-US";
     recognition.continuous = true;
     recognition.interimResults = true;
 
@@ -163,8 +163,8 @@
       autoGrow();
     };
     recognition.onerror = e => {
-      if (e.error === "not-allowed") toast("Pristup mikrofonu nije dozvoljen.");
-      else if (e.error !== "no-speech" && e.error !== "aborted") toast("Greška mikrofona: " + e.error);
+      if (e.error === "not-allowed") toast("Microphone access was not allowed.");
+      else if (e.error !== "no-speech" && e.error !== "aborted") toast("Microphone error: " + e.error);
       stopRecording();
     };
     recognition.onend = () => { if (recognizing) stopRecording(); };
@@ -187,7 +187,7 @@
 
   els.mic.addEventListener("click", () => {
     if (!recognition) {
-      toast("Tvoj pregledač ne podržava unos glasom. Probaj Chrome ili Edge.");
+      toast("Your browser does not support voice input. Try Chrome or Edge.");
       return;
     }
     recognizing ? stopRecording() : startRecording();

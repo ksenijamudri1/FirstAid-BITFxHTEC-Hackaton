@@ -64,20 +64,20 @@ async function api(path, { method = "GET", body, keepalive = false } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
   } catch {
-    throw new ApiError("Server nije dostupan. Da li je backend pokrenut?", 0);
+    throw new ApiError("The server is unavailable. Is the backend running?", 0);
   }
 
   if (res.status === 401 && Auth.token && !path.startsWith("/api/auth/")) {
     Auth.clear();
     location.replace("index.html");
-    throw new ApiError("Sesija je istekla.", 401);
+    throw new ApiError("Your session has expired.", 401);
   }
 
   if (res.status === 204) return null;
 
   const data = await res.json().catch(() => null);
   if (!res.ok) {
-    const msg = data?.detail || data?.title || `Greška (${res.status})`;
+    const msg = data?.detail || data?.title || `Error (${res.status})`;
     throw new ApiError(msg, res.status, data?.errors);
   }
   return data;

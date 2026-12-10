@@ -6,7 +6,7 @@
 const Charts = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const KIND = {
-    live: { color: "var(--kind-live)", label: "Uživo", shape: "circle" },
+    live: { color: "var(--kind-live)", label: "In person", shape: "circle" },
     ai: { color: "var(--kind-ai)", label: "AI chat", shape: "diamond" }
   };
 
@@ -30,7 +30,7 @@ const Charts = (() => {
   function moodLine(host, points) {
     host.innerHTML = "";
     if (!points.length) {
-      host.innerHTML = `<div class="empty" style="padding:30px 10px">Još nema analiziranih sesija.</div>`;
+      host.innerHTML = `<div class="empty" style="padding:30px 10px">No analyzed sessions yet.</div>`;
       return;
     }
     host.classList.add("viz");
@@ -43,7 +43,7 @@ const Charts = (() => {
     const y = v => m.t + ih - (v - 1) / 9 * ih;
 
     const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
-      "aria-label": `Raspoloženje po sesijama, ${points.length} tačaka` });
+      "aria-label": `Mood by session, ${points.length} points` });
 
     // Mreža i Y osa (1, 4, 7, 10)
     for (const v of [1, 4, 7, 10]) {
@@ -102,7 +102,7 @@ const Charts = (() => {
       const p = points[best], px = x(times[best]);
       cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
       tip.show(`<b>${Fmt.dateTime(p.date)}</b><br><i style="background:${KIND[p.kind].color}"></i>${KIND[p.kind].label}
-        · raspoloženje <b>${p.moodScore}/10</b>${p.riskLevel ? `<br>${Labels.risk[p.riskLevel]}` : ""}`,
+        · mood <b>${p.moodScore}/10</b>${p.riskLevel ? `<br>${Labels.risk[p.riskLevel]}` : ""}`,
         px / W * rect.width, y(p.moodScore) / H * rect.height);
     });
     hit.addEventListener("mouseleave", () => { cross.setAttribute("visibility", "hidden"); tip.hide(); });
@@ -112,14 +112,14 @@ const Charts = (() => {
     legend.className = "legend";
     legend.style.margin = "8px 0 0";
     legend.innerHTML = `
-      <span><svg width="12" height="12" style="vertical-align:-1px;margin-right:6px"><circle cx="6" cy="6" r="5" fill="var(--kind-live)"/></svg>Sesija uživo</span>
+      <span><svg width="12" height="12" style="vertical-align:-1px;margin-right:6px"><circle cx="6" cy="6" r="5" fill="var(--kind-live)"/></svg>In-person session</span>
       <span><svg width="12" height="12" style="vertical-align:-1px;margin-right:6px"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="var(--kind-ai)"/></svg>AI chat</span>`;
     host.appendChild(legend);
 
     const details = document.createElement("details");
     details.className = "table-toggle";
-    details.innerHTML = `<summary>Prikaži kao tabelu</summary>
-      <table class="mini-table"><thead><tr><th>Datum</th><th>Tip</th><th>Raspoloženje</th><th>Rizik</th></tr></thead>
+    details.innerHTML = `<summary>Show as table</summary>
+      <table class="mini-table"><thead><tr><th>Date</th><th>Type</th><th>Mood</th><th>Risk</th></tr></thead>
       <tbody>${points.map(p => `<tr><td>${Fmt.dateTime(p.date)}</td><td>${KIND[p.kind].label}</td>
         <td>${p.moodScore}/10</td><td>${p.riskLevel ? Labels.risk[p.riskLevel] : "-"}</td></tr>`).join("")}</tbody></table>`;
     host.appendChild(details);
@@ -130,14 +130,14 @@ const Charts = (() => {
     host.innerHTML = "";
     const entries = Object.entries(counts).slice(0, 8);
     if (!entries.length) {
-      host.innerHTML = `<div class="empty" style="padding:20px 10px">Još nema prepoznatih emocija.</div>`;
+      host.innerHTML = `<div class="empty" style="padding:20px 10px">No emotions detected yet.</div>`;
       return;
     }
     host.classList.add("viz");
     const max = Math.max(...entries.map(([, v]) => v));
     const rowH = 30, labelW = 96, W = 360, H = entries.length * rowH;
     const iw = W - labelW - 34;
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Učestalost emocija" });
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Emotion frequency" });
     const tip = tooltip(host);
 
     entries.forEach(([name, v], i) => {
@@ -173,7 +173,7 @@ const Charts = (() => {
     host.innerHTML = "";
     const valid = (points || []).filter(point => Number.isFinite(point[key]));
     if (!valid.length) {
-      host.innerHTML = `<div class="empty" style="padding:20px 10px">Još nema audio merenja.</div>`;
+      host.innerHTML = `<div class="empty" style="padding:20px 10px">No audio measurements yet.</div>`;
       return;
     }
 
@@ -190,7 +190,7 @@ const Charts = (() => {
       : margin.left + (time - firstTime) / (lastTime - firstTime) * innerWidth;
     const y = value => margin.top + innerHeight - (value - minValue) / (maxValue - minValue) * innerHeight;
     const format = value => Number(value).toFixed(decimals);
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Audio metrika ${key} po sesijama` });
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Audio metric ${key} by session` });
 
     for (let i = 0; i <= 2; i++) {
       const value = minValue + (maxValue - minValue) * i / 2;
@@ -213,8 +213,8 @@ const Charts = (() => {
       marker.addEventListener("mousemove", () => {
         const rect = svg.getBoundingClientRect();
         const extra = secondaryKey && Number.isFinite(point[secondaryKey])
-          ? `<br>Udeo pauza: <b>${format(point[secondaryKey])}%</b>` : "";
-        tip.show(`<b>${Fmt.dateTime(point.date)}</b><br>${format(point[key])} ${escapeHtml(unit)}${extra}<br>${point.segmentCount} segmenata`,
+          ? `<br>Pause share: <b>${format(point[secondaryKey])}%</b>` : "";
+        tip.show(`<b>${Fmt.dateTime(point.date)}</b><br>${format(point[key])} ${escapeHtml(unit)}${extra}<br>${point.segmentCount} segments`,
           cx / W * rect.width, cy / H * rect.height);
       });
       marker.addEventListener("mouseleave", tip.hide);
@@ -236,7 +236,7 @@ const Charts = (() => {
 
     const table = document.createElement("details");
     table.className = "table-toggle";
-    table.innerHTML = `<summary>Prikaži kao tabelu</summary><table class="mini-table"><thead><tr><th>Datum</th><th>Segmenti</th><th>Vrednost</th>${secondaryKey ? "<th>Pauze u %</th>" : ""}</tr></thead><tbody>${valid.map(point =>
+    table.innerHTML = `<summary>Show as table</summary><table class="mini-table"><thead><tr><th>Date</th><th>Segments</th><th>Value</th>${secondaryKey ? "<th>Pauses %</th>" : ""}</tr></thead><tbody>${valid.map(point =>
       `<tr><td>${Fmt.dateTime(point.date)}</td><td>${point.segmentCount}</td><td>${format(point[key])} ${escapeHtml(unit)}</td>${secondaryKey ? `<td>${Number.isFinite(point[secondaryKey]) ? `${format(point[secondaryKey])}%` : "-"}</td>` : ""}</tr>`
     ).join("")}</tbody></table>`;
     host.appendChild(table);

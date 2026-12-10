@@ -18,7 +18,7 @@
   try {
     data = await api(base);
   } catch (err) {
-    $("title").textContent = err.status === 404 ? "Sesija nije pronađena." : err.message;
+    $("title").textContent = err.status === 404 ? "Session not found." : err.message;
     return;
   }
 
@@ -35,11 +35,11 @@
     hints = Object.fromEntries((data.template?.sections || []).map(x => [x.key, x.hint]));
     $("title").textContent = s.topic;
     $("sub").innerHTML = `
-      <span class="kind-chip live">Uživo</span>
+      <span class="kind-chip live">In person</span>
       <span class="tmpl-chip">${escapeHtml(data.template?.name || s.noteTemplate)}</span>
       <span>${escapeHtml(patient.firstName)} ${escapeHtml(patient.lastName)}</span> ·
       <span>${Fmt.dateTime(s.startedAt)} - ${Fmt.time(s.endedAt)}</span> ·
-      <span>planirano ${s.plannedDurationMin} min</span>`;
+      <span>planned ${s.plannedDurationMin} min</span>`;
     summary = s;
     cells = Notebook.fromLive(data.cells);
   } else {
@@ -53,15 +53,15 @@
     summary = s;
     cells = Notebook.fromAi(data);
   }
-  document.title = `${$("title").textContent} - Pregled sesije`;
+  document.title = `${$("title").textContent} - Session review`;
 
   if (summary.aiSummary) {
     $("summary").innerHTML = `
       <div class="card summary-card">
-        <h3>🧠 Zaključak AI modela za sesiju</h3>
+        <h3>🧠 AI model summary for the session</h3>
         <p>${escapeHtml(summary.aiSummary)}</p>
         <div class="stats">${riskBadge(summary.aiRiskLevel)}
-          ${summary.aiMoodScore != null ? `<span class="badge none">Raspoloženje ${summary.aiMoodScore}/10</span>` : ""}</div>
+          ${summary.aiMoodScore != null ? `<span class="badge none">Mood ${summary.aiMoodScore}/10</span>` : ""}</div>
       </div>`;
   }
 
@@ -71,15 +71,15 @@
   const nb = new Notebook($("notebook"), {
     hints,
     onChange: refreshButtons,
-    transcriptLabel: kind === "ai" ? "Razgovor sa AI asistentom" : "Transkript sesije",
-    emptyText: "Ova sesija nema transkript."
+    transcriptLabel: kind === "ai" ? "Conversation with the AI assistant" : "Session transcript",
+    emptyText: "This session has no transcript."
   });
   nb.setCells(cells);
 
   function refreshButtons() {
     const dirty = nb.hasChanges();
     $("saveBtn").disabled = !dirty;
-    $("saveState").textContent = dirty ? "Nesačuvane izmene" : "";
+    $("saveState").textContent = dirty ? "Unsaved changes" : "";
   }
 
   // ------------------------------------------------------------------
@@ -89,20 +89,20 @@
     const changes = nb.getChanges();
     if (nb.isEmpty(changes)) { refreshButtons(); return; }
     $("saveBtn").disabled = true;
-    $("saveState").textContent = "Čuvanje...";
+    $("saveState").textContent = "Saving...";
     try {
       const res = await api(`${base}/notebook`, { method: "PUT", body: changes });
       nb.applySaved(changes, res);
       refreshButtons();
-      $("saveState").textContent = `Sačuvano ✓ ${Fmt.time(new Date())}`;
+      $("saveState").textContent = `Saved ✓ ${Fmt.time(new Date())}`;
     } catch (err) {
-      toast(`Čuvanje nije uspelo: ${err.message}`);
+      toast(`Save failed: ${err.message}`);
       refreshButtons();
     }
   });
 
   $("cancelBtn").addEventListener("click", () => {
-    if (nb.hasChanges() && !confirm("Odbaciti nesačuvane izmene?")) return;
+    if (nb.hasChanges() && !confirm("Discard unsaved changes?")) return;
     window.removeEventListener("beforeunload", warn);
     backToChart();
   });

@@ -12,12 +12,12 @@ public static class DatabaseInitializer
     {
         if (!config.GetValue("Database:ApplySchemaOnStartup", true))
         {
-            logger.LogInformation("Automatsko kreiranje šeme je isključeno.");
+            logger.LogInformation("Automatic schema creation is disabled.");
             return;
         }
 
         var cs = new NpgsqlConnectionStringBuilder(config.GetConnectionString("Default"));
-        var dbName = cs.Database ?? throw new InvalidOperationException("Connection string nema Database.");
+        var dbName = cs.Database ?? throw new InvalidOperationException("The connection string has no Database.");
 
         // 1) Kreiraj bazu ako ne postoji (povezivanje na sistemsku bazu 'postgres')
         var adminCs = new NpgsqlConnectionStringBuilder(cs.ConnectionString) { Database = "postgres" };
@@ -30,10 +30,10 @@ public static class DatabaseInitializer
             {
                 // Ime baze ne može biti parametar - dozvoljavamo samo bezbedne znakove
                 if (!dbName.All(c => char.IsLetterOrDigit(c) || c == '_'))
-                    throw new InvalidOperationException($"Nevalidno ime baze: {dbName}");
+                    throw new InvalidOperationException($"Invalid database name: {dbName}");
                 await using var create = new NpgsqlCommand($"CREATE DATABASE \"{dbName}\"", admin);
                 await create.ExecuteNonQueryAsync();
-                logger.LogInformation("Kreirana baza {Db}", dbName);
+                logger.LogInformation("Created database {Db}", dbName);
             }
         }
 
@@ -42,7 +42,7 @@ public static class DatabaseInitializer
             config["Database:SchemaPath"] ?? "../../database/schema.sql"));
         if (!File.Exists(schemaPath))
         {
-            logger.LogWarning("schema.sql nije pronađen na {Path} - preskačem.", schemaPath);
+            logger.LogWarning("schema.sql not found at {Path} - skipping.", schemaPath);
             return;
         }
 
@@ -51,6 +51,6 @@ public static class DatabaseInitializer
         await conn.OpenAsync();
         await using var cmd = new NpgsqlCommand(sql, conn);
         await cmd.ExecuteNonQueryAsync();
-        logger.LogInformation("Šema primenjena iz {Path}", schemaPath);
+        logger.LogInformation("Schema applied from {Path}", schemaPath);
     }
 }
