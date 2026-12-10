@@ -1,4 +1,4 @@
-# MindCare 🟣
+# EmoTone 🟣
 
 Dve aplikacije nad istom bazom i istim backendom:
 
@@ -104,7 +104,7 @@ $env:Email__SmtpPort = "587"
 $env:Email__EnableSsl = "true"
 $env:Email__Username = "your-smtp-user"
 $env:Email__Password = "your-smtp-password"
-$env:Email__From = "MindCare <no-reply@example.com>"
+$env:Email__From = "EmoTone <no-reply@example.com>"
 $env:Email__PublicBaseUrl = "http://localhost:5080"
 ```
 
@@ -140,7 +140,7 @@ Backend radi na **http://localhost:5080** i istovremeno servira oba frontenda.
 |------------|--------|----------|
 | Zajednička prijava | http://localhost:5080 | Automatski prepoznaje ulogu; klijentska aplikacija je prilagođena telefonu, terapeutski portal računaru |
 
-> Frontend može da se otvori i posebno (npr. VS Code *Live Server*). Tada automatski šalje zahteve API-ju na `http://localhost:5080`. Drugu adresu API-ja možeš postaviti sa `window.MINDCARE_API_BASE`.
+> Frontend može da se otvori i posebno (npr. VS Code *Live Server*). Tada automatski šalje zahteve API-ju na `http://localhost:5080`. Drugu adresu API-ja možeš postaviti sa `window.EMOTONE_API_BASE`.
 
 ### 6. Isprobaj ceo tok
 1. **Klijent (telefon):** registruj se, klikni „Započni sesiju” i napiši npr. *„Baš sam nervozna zbog posla i ne mogu da spavam”*.

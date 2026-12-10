@@ -1,5 +1,5 @@
 -- =====================================================================
---  MindCare - PostgreSQL šema
+--  EmoTone - PostgreSQL šema
 --  Pokretanje:  psql -U postgres -d mindcare -f database/schema.sql
 --  Skripta je idempotentna (može se pokrenuti više puta).
 --  Backend je takođe automatski izvršava pri startu (Database:ApplySchemaOnStartup).

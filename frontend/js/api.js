@@ -4,7 +4,7 @@
 
 // Ako je frontend otvoren preko backend-a (http://localhost:5080) koristi isti origin,
 // u suprotnom (npr. Live Server ili file://) gađa backend na portu 5080.
-const API_BASE = window.MINDCARE_API_BASE
+const API_BASE = window.EMOTONE_API_BASE
   || (location.port === "5080" ? "" : "http://localhost:5080");
 
 const Auth = {

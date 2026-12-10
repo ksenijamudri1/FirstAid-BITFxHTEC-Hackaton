@@ -18,7 +18,7 @@ SUPPORTED_LABELS = {
 	"other", "sad", "surprised", "unknown",
 }
 
-app = FastAPI(title="MindCare emotion2vec+ inference", docs_url=None, redoc_url=None)
+app = FastAPI(title="EmoTone emotion2vec+ inference", docs_url=None, redoc_url=None)
 model: Any | None = None
 inference_lock = asyncio.Lock()
 logger = logging.getLogger(__name__)

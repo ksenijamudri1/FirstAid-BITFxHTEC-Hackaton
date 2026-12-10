@@ -3,7 +3,7 @@
 // Deljeni token se koristi za oba portala; backend proverava ulogu na zaštićenim rutama.
 // =====================================================================
 
-const API_BASE = window.MINDCARE_API_BASE
+const API_BASE = window.EMOTONE_API_BASE
   || (location.port === "5080" ? "" : "http://localhost:5080");
 
 const PortalAuth = {
@@ -95,7 +95,7 @@ function mountTopbar(active) {
   const bar = document.createElement("header");
   bar.className = "ptopbar";
   bar.innerHTML = `
-    <a class="pbrand" href="home.html"><span class="mini-orb"></span>MindCare <small>for therapists</small></a>
+    <a class="pbrand" href="home.html"><span class="mini-orb"></span>EmoTone <small>for therapists</small></a>
     <nav class="pnav">
       <a href="search.html" class="${active === "search" ? "active" : ""}">${Icons.search} Search patients</a>
       <a href="add-patient.html" class="${active === "add" ? "active" : ""}">${Icons.userPlus} Add patient</a>

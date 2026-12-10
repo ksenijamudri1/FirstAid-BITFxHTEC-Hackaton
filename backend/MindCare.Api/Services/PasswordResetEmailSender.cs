@@ -22,9 +22,9 @@ public sealed class PasswordResetEmailSender(IConfiguration config)
 
         using var message = new MailMessage(from, recipient)
         {
-            Subject = "MindCare - password reset",
+            Subject = "EmoTone - password reset",
             IsBodyHtml = false,
-            Body = $"We received a request to reset the password for your MindCare account.\n\n" +
+            Body = $"We received a request to reset the password for your EmoTone account.\n\n" +
                    $"Open this link to set a new password (valid for 30 minutes):\n{resetUrl}\n\n" +
                    "If you did not request a password reset, please ignore this message. Your current password has not been sent by email."
         };

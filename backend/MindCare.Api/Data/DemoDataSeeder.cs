@@ -40,7 +40,7 @@ public static class DemoDataSeeder
 
         await conn.ExecuteAsync("""
             INSERT INTO therapist_profiles (user_id, company_pib, company_registration_no, company_name)
-            VALUES (@id, '123456789', '12345678', 'MindCare Demo Practice')
+            VALUES (@id, '123456789', '12345678', 'EmoTone Demo Practice')
             """, new { id = therapistId }, tx);
 
         var clientId = await conn.QuerySingleAsync<int>("""

@@ -1,4 +1,4 @@
-# MindCare - zahtevi (requirements)
+# EmoTone - zahtevi (requirements)
 
 ## 1. Softver potreban za pokretanje
 
